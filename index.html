@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>6А — Расписание</title>
+<title>6А — Виджет расписания</title>
 <style>
   :root {
-    --bg: #070709;
-    --card: #101116;
-    --card-hi: #161820;
-    --border: rgba(255, 255, 255, 0.075);
-    --border-hi: rgba(255, 255, 255, 0.18);
-    --text: #f5f6f8;
-    --sub: #8a8f9e;
-    --muted: #555966;
+    --bg: #050507;
+    --panel: #0d0e13;
+    --panel-2: #14161f;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-hi: rgba(255, 255, 255, 0.18);
+    --ink: #f6f7f9;
+    --sub: #9499a8;
+    --muted: #5b6070;
     --live: #2dd4bf;
-    --live-bg: rgba(45, 212, 191, 0.12);
+    --live-bg: rgba(45, 212, 191, 0.13);
     --food: #fbbf24;
-    --food-bg: rgba(251, 191, 36, 0.13);
-    --food-border: rgba(251, 191, 36, 0.42);
+    --food-bg: rgba(251, 191, 36, 0.14);
+    --food-line: rgba(251, 191, 36, 0.42);
+    --danger: #fb7185;
+    --danger-bg: rgba(251, 113, 133, 0.14);
   }
 
   * {
@@ -28,59 +30,81 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
+    min-height: 100%;
     background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
     padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255, 255, 255, 0.06), transparent 70%);
   }
 
-  /* Шапка */
+  /* Верхняя панель: правый край свободен под кнопку обновления AnyWidget */
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 2px;
+    gap: 8px;
+    min-height: 30px;
   }
 
-  .brand {
+  .left-meta {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .class-badge {
-    background: var(--text);
-    color: var(--bg);
+  .cls-tag {
+    background: #ffffff;
+    color: #06070a;
     font-size: 12px;
     font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 6px;
-    letter-spacing: -0.01em;
+    padding: 3px 9px;
+    border-radius: 7px;
   }
 
-  .room-text {
-    font-size: 12px;
-    color: var(--sub);
-    font-weight: 500;
-  }
-
-  .clock {
+  .room-tag {
     font-size: 12px;
     font-weight: 600;
     color: var(--sub);
-    font-variant-numeric: tabular-nums;
   }
 
-  /* Главный статус-блок */
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 36px; /* место под системную кнопку обновления виджета */
+  }
+
+  .mini-btn {
+    appearance: none;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-btn:active, .mini-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Главная карточка */
   .hero {
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(22, 24, 34, 0.94) 0%, rgba(12, 13, 19, 0.98) 100%);
+    border: 1px solid var(--line);
     border-radius: 18px;
     padding: 14px 15px;
     display: flex;
@@ -89,62 +113,57 @@
   }
 
   .hero.is-food {
-    border-color: var(--food-border);
-    background: linear-gradient(165deg, rgba(251, 191, 36, 0.08), var(--card) 65%);
+    border-color: var(--food-line);
+    background: linear-gradient(165deg, rgba(251, 191, 36, 0.12) 0%, rgba(12, 13, 19, 0.98) 65%);
   }
 
-  .hero-row1 {
+  .hero-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
 
-  .pill {
+  .badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.03em;
     text-transform: uppercase;
-    padding: 4px 9px;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
     border-radius: 999px;
   }
 
-  .pill-live {
-    background: var(--live-bg);
-    color: var(--live);
-  }
+  .b-live  { background: var(--live-bg); color: var(--live); border: 1px solid rgba(45, 212, 191, 0.25); }
+  .b-break { background: rgba(255, 255, 255, 0.06); color: var(--sub); border: 1px solid var(--line); }
+  .b-food  { background: var(--food-bg); color: var(--food); border: 1px solid var(--food-line); }
+  .b-done  { background: rgba(255, 255, 255, 0.04); color: var(--muted); border: 1px solid var(--line); }
 
-  .pill-break {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--sub);
-  }
-
-  .pill-food {
-    background: var(--food-bg);
-    color: var(--food);
-  }
-
-  .pill-done {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--muted);
-  }
-
-  .pulse {
+  .dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: currentColor;
   }
 
-  .timer {
-    font-size: 18px;
+  .mins-pill {
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text);
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 10px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .hero.is-food .mins-pill {
+    background: var(--food-bg);
+    border-color: var(--food-line);
+    color: var(--food);
   }
 
   .hero-title {
@@ -152,7 +171,6 @@
     font-weight: 750;
     letter-spacing: -0.02em;
     line-height: 1.2;
-    color: var(--text);
   }
 
   .hero-sub {
@@ -165,11 +183,11 @@
   }
 
   .hero-sub strong {
-    color: var(--text);
+    color: var(--ink);
     font-weight: 600;
   }
 
-  .hero-sub .food-txt {
+  .hero-sub .food-hi {
     color: var(--food);
     font-weight: 700;
   }
@@ -177,19 +195,17 @@
   .progress {
     height: 3px;
     width: 100%;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.07);
     border-radius: 999px;
     overflow: hidden;
-    margin-top: 2px;
   }
 
   .progress > i {
     display: block;
     height: 100%;
     width: 0%;
-    background: var(--text);
+    background: #ffffff;
     border-radius: 999px;
-    transition: width 0.35s linear;
   }
 
   .hero.is-food .progress > i {
@@ -200,38 +216,37 @@
   .days {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
+    gap: 6px;
   }
 
-  .day {
+  .day-btn {
     appearance: none;
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: var(--panel);
+    border: 1px solid var(--line);
     color: var(--sub);
     border-radius: 11px;
     padding: 8px 0;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
-  .day.active {
-    background: var(--text);
+  .day-btn.active {
+    background: var(--ink);
     color: var(--bg);
-    border-color: var(--text);
+    border-color: var(--ink);
   }
 
-  /* Список уроков */
+  /* Список */
   .list {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  .item {
-    background: var(--card);
-    border: 1px solid var(--border);
+  .row {
+    background: var(--panel);
+    border: 1px solid var(--line);
     border-radius: 14px;
     padding: 11px 13px;
     display: flex;
@@ -240,15 +255,20 @@
     gap: 10px;
   }
 
-  .item.now {
-    background: var(--card-hi);
-    border-color: var(--border-hi);
+  .row.is-now {
+    background: var(--panel-2);
+    border-color: var(--line-hi);
   }
 
-  .item-l {
+  .row.is-event {
+    border-style: dashed;
+    border-color: rgba(45, 212, 191, 0.35);
+  }
+
+  .row-l {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     min-width: 0;
   }
 
@@ -267,13 +287,13 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .item.now .num {
+  .row.is-now .num {
     background: var(--live);
     color: #051412;
     font-weight: 800;
   }
 
-  .item-title-wrap {
+  .title-line {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -283,40 +303,30 @@
   .name {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text);
   }
 
-  .tag {
+  .chip {
     font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
     padding: 2px 6px;
     border-radius: 5px;
   }
 
-  .tag-now {
-    background: var(--live-bg);
-    color: var(--live);
-  }
-
-  .tag-next {
-    background: rgba(255, 255, 255, 0.07);
-    color: var(--sub);
-  }
+  .chip-now { background: var(--live-bg); color: var(--live); }
+  .chip-next { background: rgba(255, 255, 255, 0.08); color: var(--sub); }
+  .chip-ev { background: rgba(45, 212, 191, 0.1); color: var(--live); }
 
   .time {
     font-size: 12px;
-    font-weight: 500;
     color: var(--sub);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Выделенная столовая */
   .canteen {
     background: var(--food-bg);
-    border: 1px solid var(--food-border);
+    border: 1px solid var(--food-line);
     border-radius: 14px;
     padding: 11px 13px;
     display: flex;
@@ -325,18 +335,11 @@
     gap: 10px;
   }
 
-  .canteen-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .canteen-head {
+  .canteen-title {
     font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.02em;
-    color: var(--food);
     text-transform: uppercase;
+    color: var(--food);
   }
 
   .canteen-sub {
@@ -345,35 +348,190 @@
     opacity: 0.85;
   }
 
-  .canteen-time {
+  .canteen-badge {
     background: var(--food);
-    color: #161003;
+    color: #140e02;
     font-size: 11px;
     font-weight: 800;
-    padding: 4px 8px;
+    padding: 4px 9px;
     border-radius: 8px;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Панель редактора */
+  .editor {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line-hi);
+    border-radius: 16px;
+    padding: 13px;
+  }
+
+  .editor.open {
+    display: flex;
+  }
+
+  .ed-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .ed-tab {
+    appearance: none;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--sub);
+    border-radius: 10px;
+    padding: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ed-tab.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .ed-form {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .ed-row-inputs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .inp {
+    flex: 1;
+    min-width: 85px;
+    background: var(--bg);
+    border: 1px solid var(--line-hi);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .inp.small {
+    max-width: 82px;
+    min-width: 70px;
+  }
+
+  .btn-primary {
+    appearance: none;
+    background: var(--live);
+    color: #041412;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-ghost {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-del {
+    appearance: none;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(251, 113, 133, 0.3);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ed-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ed-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .ed-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ed-item-btns {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .ed-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .hint-txt {
+    font-size: 11px;
+    color: var(--muted);
   }
 </style>
 </head>
 <body>
 
   <header class="top">
-    <div class="brand">
-      <span class="class-badge">6А</span>
-      <span class="room-text">каб. 19</span>
+    <div class="left-meta">
+      <span class="cls-tag">6А</span>
+      <span class="room-tag">каб. 19</span>
     </div>
-    <div class="clock" id="clock">--:--:--</div>
+    <div class="top-actions">
+      <button class="mini-btn" id="btnRefreshNow" title="Пересчитать сейчас">Обновить</button>
+      <button class="mini-btn" id="btnToggleEditor">Редактор</button>
+    </div>
   </header>
 
   <section class="hero" id="hero">
-    <div class="hero-row1">
-      <span class="pill pill-done" id="pill">
-        <span class="pulse"></span>
-        <span id="pillText">Загрузка</span>
+    <div class="hero-top">
+      <span class="badge b-done" id="badge">
+        <span class="dot"></span>
+        <span id="badgeText">Загрузка</span>
       </span>
-      <span class="timer" id="timer">--:--</span>
+      <span class="mins-pill" id="minsPill">—</span>
     </div>
     <div class="hero-title" id="heroTitle">—</div>
     <div class="hero-sub">
@@ -384,20 +542,57 @@
   </section>
 
   <nav class="days" id="days">
-    <button class="day" data-day="1">Пн</button>
-    <button class="day" data-day="2">Вт</button>
-    <button class="day" data-day="3">Ср</button>
-    <button class="day" data-day="4">Чт</button>
-    <button class="day" data-day="5">Пт</button>
+    <button class="day-btn" data-day="1">Пн</button>
+    <button class="day-btn" data-day="2">Вт</button>
+    <button class="day-btn" data-day="3">Ср</button>
+    <button class="day-btn" data-day="4">Чт</button>
+    <button class="day-btn" data-day="5">Пт</button>
   </nav>
+
+  <section class="editor" id="editor">
+    <div class="ed-tabs">
+      <button class="ed-tab active" data-tab="lessons">Уроки / события</button>
+      <button class="ed-tab" data-tab="bells">Звонки дня</button>
+    </div>
+
+    <div id="tabLessons">
+      <div class="ed-form">
+        <div class="ed-row-inputs">
+          <input class="inp" id="edItemName" type="text" placeholder="Название урока или события">
+          <label class="btn-ghost" style="display:flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="edItemIsEvent"> Событие
+          </label>
+          <button class="btn-primary" id="edSaveItemBtn">Добавить</button>
+        </div>
+        <div class="hint-txt" id="edEditNotice">Режим добавления для выбранного дня</div>
+      </div>
+      <div class="ed-items" id="edLessonsList"></div>
+    </div>
+
+    <div id="tabBells" style="display:none;">
+      <div class="ed-form">
+        <div class="ed-row-inputs">
+          <input class="inp small" id="edBellStart" type="time" value="08:00">
+          <input class="inp small" id="edBellEnd" type="time" value="08:40">
+          <button class="btn-primary" id="edSaveBellBtn">Добавить звонок</button>
+        </div>
+        <div class="hint-txt">Пятница использует сетку звонков понедельника (если не задана отдельно)</div>
+      </div>
+      <div class="ed-items" id="edBellsList"></div>
+    </div>
+
+    <div class="ed-footer">
+      <button class="btn-del" id="btnResetDefault">Сбросить 6А</button>
+      <span class="hint-txt">Сохраняется автоматически</span>
+    </div>
+  </section>
 
   <main class="list" id="list"></main>
 
 <script>
-  // Звонки:
-  // Пн, Чт и Пт идут по сетке понедельника/четверга
-  // Вт, Ср идут по сетке вторника/среды
-  const BELLS_MON_THU_FRI = [
+  const STORAGE_KEY = "widget_6a_custom_v1";
+
+  const DEFAULT_BELLS_A = [
     { start: "08:00", end: "08:30" },
     { start: "08:40", end: "09:20" },
     { start: "09:35", end: "10:15" },
@@ -407,7 +602,7 @@
     { start: "13:20", end: "14:00" }
   ];
 
-  const BELLS_TUE_WED = [
+  const DEFAULT_BELLS_B = [
     { start: "08:00", end: "08:40" },
     { start: "08:50", end: "09:30" },
     { start: "09:45", end: "10:25" },
@@ -416,96 +611,138 @@
     { start: "12:40", end: "13:20" }
   ];
 
-  // Все уроки пронумерованы строго с 1-го по порядку (без нулевых уроков).
-  // В пятницу 1-м уроком идёт ФГ, расписание звонков — как в понедельник.
-  // Столовая всегда после 2-го урока (lessonNum === 2).
-  const LESSONS_BY_DAY = {
+  // Нумерация строго с 1-го урока (без нулевых уроков).
+  // В пятницу 1-м уроком идёт ФГ, звонки — как в понедельник.
+  const DEFAULT_LESSONS = {
     1: [
-      "Разговоры о важном",
-      "Русский язык",
-      "История",
-      "Математика",
-      "Английский язык",
-      "ИЗО"
+      { name: "Разговоры о важном", isEvent: false },
+      { name: "Русский язык", isEvent: false },
+      { name: "История", isEvent: false },
+      { name: "Математика", isEvent: false },
+      { name: "Английский язык", isEvent: false },
+      { name: "ИЗО", isEvent: false }
     ],
     2: [
-      "Труд (технология)",
-      "Русский язык",
-      "Математика",
-      "История",
-      "Литература"
+      { name: "Труд (технология)", isEvent: false },
+      { name: "Русский язык", isEvent: false },
+      { name: "Математика", isEvent: false },
+      { name: "История", isEvent: false },
+      { name: "Литература", isEvent: false }
     ],
     3: [
-      "Русский язык",
-      "Биология",
-      "Физкультура",
-      "Математика",
-      "Русский язык"
+      { name: "Русский язык", isEvent: false },
+      { name: "Биология", isEvent: false },
+      { name: "Физкультура", isEvent: false },
+      { name: "Математика", isEvent: false },
+      { name: "Русский язык", isEvent: false }
     ],
     4: [
-      "РМГ",
-      "Русский язык",
-      "Английский язык",
-      "История",
-      "Математика",
-      "Физкультура",
-      "Математика"
+      { name: "РМГ", isEvent: false },
+      { name: "Русский язык", isEvent: false },
+      { name: "Английский язык", isEvent: false },
+      { name: "История", isEvent: false },
+      { name: "Математика", isEvent: false },
+      { name: "Физкультура", isEvent: false },
+      { name: "Математика", isEvent: false }
     ],
     5: [
-      "ФГ",
-      "Физкультура",
-      "Английский язык",
-      "Математика",
-      "История",
-      "Русский язык"
+      { name: "ФГ", isEvent: false },
+      { name: "Физкультура", isEvent: false },
+      { name: "Английский язык", isEvent: false },
+      { name: "Математика", isEvent: false },
+      { name: "История", isEvent: false },
+      { name: "Русский язык", isEvent: false }
     ]
   };
 
-  let activeDayTab = new Date().getDay();
-  if (activeDayTab === 0 || activeDayTab === 6) activeDayTab = 1;
-
-  function secOf(hhmm) {
-    const [h, m] = hhmm.split(":").map(Number);
-    return h * 3600 + m * 60;
+  function cloneDefault() {
+    return {
+      lessons: JSON.parse(JSON.stringify(DEFAULT_LESSONS)),
+      bells: {
+        1: JSON.parse(JSON.stringify(DEFAULT_BELLS_A)),
+        2: JSON.parse(JSON.stringify(DEFAULT_BELLS_B)),
+        3: JSON.parse(JSON.stringify(DEFAULT_BELLS_B)),
+        4: JSON.parse(JSON.stringify(DEFAULT_BELLS_A)),
+        5: JSON.parse(JSON.stringify(DEFAULT_BELLS_A))
+      }
+    };
   }
 
-  function fmtSec(diff) {
-    const s = Math.max(0, Math.floor(diff));
-    const mm = String(Math.floor(s / 60)).padStart(2, "0");
-    const ss = String(s % 60).padStart(2, "0");
-    return `${mm}:${ss}`;
-  }
-
-  function getDaySchedule(day) {
-    const bells = (day === 1 || day === 4 || day === 5) ? BELLS_MON_THU_FRI : BELLS_TUE_WED;
-    const names = LESSONS_BY_DAY[day] || [];
-    return names.map((name, i) => {
-      const lessonNum = i + 1; // Строго 1, 2, 3...
-      const bell = bells[i] || bells[bells.length - 1];
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return cloneDefault();
+      const parsed = JSON.parse(raw);
+      const base = cloneDefault();
       return {
-        index: i,
-        num: lessonNum,
-        name,
+        lessons: { ...base.lessons, ...(parsed.lessons || {}) },
+        bells: { ...base.bells, ...(parsed.bells || {}) }
+      };
+    } catch {
+      return cloneDefault();
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+  }
+
+  let stateData = loadData();
+  let viewDay = new Date().getDay();
+  if (viewDay === 0 || viewDay === 6) viewDay = 1;
+
+  let editingLessonIdx = null;
+  let editingBellIdx = null;
+
+  function toMin(hhmm) {
+    const [h, m] = (hhmm || "00:00").split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function minsWord(n) {
+    const num = Math.max(0, Math.ceil(n));
+    const mod10 = num % 10;
+    const mod100 = num % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${num} минута`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${num} минуты`;
+    return `${num} минут`;
+  }
+
+  function buildSchedule(day) {
+    const rawItems = stateData.lessons[day] || [];
+    const rawBells = stateData.bells[day] || DEFAULT_BELLS_A;
+    let lessonCounter = 0;
+
+    return rawItems.map((item, idx) => {
+      const isEvent = Boolean(item.isEvent);
+      const num = isEvent ? null : ++lessonCounter;
+      const bell = rawBells[idx] || { start: "14:00", end: "14:40" };
+      const startMin = toMin(bell.start);
+      const endMin = toMin(bell.end);
+
+      return {
+        idx,
+        num,
+        isEvent,
+        name: item.name,
         start: bell.start,
         end: bell.end,
-        startSec: secOf(bell.start),
-        endSec: secOf(bell.end),
-        isAfterCanteen: lessonNum === 2
+        startMin,
+        endMin,
+        isAfterSecondLesson: num === 2
       };
     });
   }
 
-  function render() {
+  function renderWidget() {
     const now = new Date();
-    document.getElementById("clock").textContent = now.toTimeString().slice(0, 8);
-
     const realDay = now.getDay();
-    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const nowMin = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
 
     const hero = document.getElementById("hero");
-    const pill = document.getElementById("pill");
-    const pillText = document.getElementById("pillText");
-    const timer = document.getElementById("timer");
+    const badge = document.getElementById("badge");
+    const badgeText = document.getElementById("badgeText");
+    const minsPill = document.getElementById("minsPill");
     const heroTitle = document.getElementById("heroTitle");
     const heroSub = document.getElementById("heroSub");
     const heroRange = document.getElementById("heroRange");
@@ -516,141 +753,326 @@
     let nextIdx = null;
 
     if (realDay >= 1 && realDay <= 5) {
-      const items = getDaySchedule(realDay);
-      const first = items[0];
-      const last = items[items.length - 1];
-
-      if (nowSec < first.startSec) {
-        pill.className = "pill pill-break";
-        pillText.textContent = "До начала";
-        timer.textContent = fmtSec(first.startSec - nowSec);
-        heroTitle.textContent = `${first.num}. ${first.name}`;
-        heroSub.innerHTML = `Старт в <strong>${first.start}</strong>`;
-        heroRange.textContent = `${first.start}–${first.end}`;
-        bar.style.width = "0%";
-        nextIdx = 0;
-      } else if (nowSec >= last.endSec) {
-        pill.className = "pill pill-done";
-        pillText.textContent = "Уроки закончились";
-        timer.textContent = "—";
-        heroTitle.textContent = "На сегодня всё";
-        heroSub.innerHTML = `Отдыхай, <strong>6А</strong>`;
+      const items = buildSchedule(realDay);
+      if (!items.length) {
+        badge.className = "badge b-done";
+        badgeText.textContent = "Пусто";
+        minsPill.textContent = "—";
+        heroTitle.textContent = "Уроков не добавлено";
+        heroSub.innerHTML = `Открой <strong>Редактор</strong>, чтобы добавить`;
         heroRange.textContent = "";
-        bar.style.width = "100%";
+        bar.style.width = "0%";
       } else {
-        for (let i = 0; i < items.length; i++) {
-          const cur = items[i];
-          const nxt = items[i + 1];
+        const first = items[0];
+        const last = items[items.length - 1];
 
-          if (nowSec >= cur.startSec && nowSec < cur.endSec) {
-            currentIdx = i;
-            nextIdx = nxt ? i + 1 : null;
-            pill.className = "pill pill-live";
-            pillText.textContent = `${cur.num}-й урок`;
-            timer.textContent = fmtSec(cur.endSec - nowSec);
-            heroTitle.textContent = cur.name;
-            heroRange.textContent = `${cur.start}–${cur.end}`;
-            bar.style.width = `${((nowSec - cur.startSec) / (cur.endSec - cur.startSec)) * 100}%`;
+        if (nowMin < first.startMin) {
+          const diff = first.startMin - nowMin;
+          badge.className = "badge b-break";
+          badgeText.textContent = "До начала";
+          minsPill.textContent = `через ${minsWord(diff)}`;
+          heroTitle.textContent = first.isEvent ? first.name : `${first.num}. ${first.name}`;
+          heroSub.innerHTML = `Начало в <strong>${first.start}</strong>`;
+          heroRange.textContent = `${first.start}–${first.end}`;
+          bar.style.width = "0%";
+          nextIdx = 0;
+        } else if (nowMin >= last.endMin) {
+          badge.className = "badge b-done";
+          badgeText.textContent = "День завершён";
+          minsPill.textContent = "0 мин";
+          heroTitle.textContent = "Уроки закончились";
+          heroSub.innerHTML = `Отдыхай, <strong>6А</strong>`;
+          heroRange.textContent = "";
+          bar.style.width = "100%";
+        } else {
+          for (let i = 0; i < items.length; i++) {
+            const cur = items[i];
+            const nxt = items[i + 1];
 
-            if (cur.isAfterCanteen) {
-              heroSub.innerHTML = `После урока: <span class="food-txt">Столовая (1 этаж)</span>`;
-            } else if (nxt) {
-              heroSub.innerHTML = `Далее: <strong>${nxt.num}. ${nxt.name}</strong>`;
-            } else {
-              heroSub.innerHTML = `Последний урок на сегодня`;
+            if (nowMin >= cur.startMin && nowMin < cur.endMin) {
+              currentIdx = i;
+              nextIdx = nxt ? i + 1 : null;
+              const leftMin = cur.endMin - nowMin;
+              const totalMin = Math.max(1, cur.endMin - cur.startMin);
+
+              badge.className = "badge b-live";
+              badgeText.textContent = cur.isEvent ? "Событие" : `${cur.num}-й урок`;
+              minsPill.textContent = `конец через ${minsWord(leftMin)}`;
+              heroTitle.textContent = cur.name;
+              heroRange.textContent = `${cur.start}–${cur.end}`;
+              bar.style.width = `${Math.min(100, Math.max(0, ((nowMin - cur.startMin) / totalMin) * 100))}%`;
+
+              if (cur.isAfterSecondLesson) {
+                heroSub.innerHTML = `После урока: <span class="food-hi">Столовая (1 этаж)</span>`;
+              } else if (nxt) {
+                heroSub.innerHTML = `Далее: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong>`;
+              } else {
+                heroSub.innerHTML = `Последний пункт на сегодня`;
+              }
+              break;
             }
-            break;
-          }
 
-          if (nxt && nowSec >= cur.endSec && nowSec < nxt.startSec) {
-            nextIdx = i + 1;
-            timer.textContent = fmtSec(nxt.startSec - nowSec);
-            heroRange.textContent = `${cur.end}–${nxt.start}`;
-            bar.style.width = `${((nowSec - cur.endSec) / (nxt.startSec - cur.endSec)) * 100}%`;
+            if (nxt && nowMin >= cur.endMin && nowMin < nxt.startMin) {
+              nextIdx = i + 1;
+              const waitMin = nxt.startMin - nowMin;
+              const breakTotal = Math.max(1, nxt.startMin - cur.endMin);
 
-            if (cur.isAfterCanteen) {
-              hero.classList.add("is-food");
-              pill.className = "pill pill-food";
-              pillText.textContent = "Столовая";
-              heroTitle.textContent = "Обед • 1 этаж";
-              heroSub.innerHTML = `Дальше: <strong>${nxt.num}. ${nxt.name}</strong> в ${nxt.start}`;
-            } else {
-              pill.className = "pill pill-break";
-              pillText.textContent = "Перемена";
-              heroTitle.textContent = `${nxt.num}. ${nxt.name}`;
-              heroSub.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
+              minsPill.textContent = `через ${minsWord(waitMin)}`;
+              heroRange.textContent = `${cur.end}–${nxt.start}`;
+              bar.style.width = `${Math.min(100, Math.max(0, ((nowMin - cur.endMin) / breakTotal) * 100))}%`;
+
+              if (cur.isAfterSecondLesson) {
+                hero.classList.add("is-food");
+                badge.className = "badge b-food";
+                badgeText.textContent = "Столовая";
+                heroTitle.textContent = "Обед • 1 этаж";
+                heroSub.innerHTML = `Далее: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong> в ${nxt.start}`;
+              } else {
+                badge.className = "badge b-break";
+                badgeText.textContent = "Перемена";
+                heroTitle.textContent = nxt.isEvent ? nxt.name : `${nxt.num}. ${nxt.name}`;
+                heroSub.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
+              }
+              break;
             }
-            break;
           }
         }
       }
     } else {
-      pill.className = "pill pill-done";
-      pillText.textContent = "Выходной";
-      timer.textContent = "—";
+      badge.className = "badge b-done";
+      badgeText.textContent = "Выходной";
+      minsPill.textContent = "—";
       heroTitle.textContent = "Уроков нет";
       heroSub.innerHTML = `Выбери день ниже, чтобы посмотреть расписание`;
       heroRange.textContent = "";
       bar.style.width = "0%";
     }
 
-    document.querySelectorAll(".day").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === activeDayTab);
+    document.querySelectorAll(".day-btn").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.day) === viewDay);
     });
 
     const list = document.getElementById("list");
-    const viewItems = getDaySchedule(activeDayTab);
-    const sameDay = (activeDayTab === realDay);
+    const viewItems = buildSchedule(viewDay);
+    const sameDay = (viewDay === realDay);
 
     let html = "";
     viewItems.forEach((item, i) => {
       const isNow = sameDay && currentIdx === i;
       const isNext = sameDay && nextIdx === i;
 
-      let badge = "";
-      if (isNow) badge = `<span class="tag tag-now">сейчас</span>`;
-      else if (isNext) badge = `<span class="tag tag-next">далее</span>`;
+      let chips = "";
+      if (isNow) chips += `<span class="chip chip-now">сейчас</span>`;
+      else if (isNext) chips += `<span class="chip chip-next">далее</span>`;
+      if (item.isEvent) chips += `<span class="chip chip-ev">событие</span>`;
+
+      const leftSymbol = item.isEvent ? "★" : item.num;
 
       html += `
-        <div class="item ${isNow ? "now" : ""}">
-          <div class="item-l">
-            <div class="num">${item.num}</div>
-            <div class="item-title-wrap">
-              <span class="name">${item.name}</span>
-              ${badge}
+        <div class="row ${isNow ? "is-now" : ""} ${item.isEvent ? "is-event" : ""}">
+          <div class="row-l">
+            <div class="num">${leftSymbol}</div>
+            <div class="title-line">
+              <span class="name">${escapeHtml(item.name)}</span>
+              ${chips}
             </div>
           </div>
           <div class="time">${item.start}–${item.end}</div>
         </div>
       `;
 
-      if (item.isAfterCanteen) {
-        const after = viewItems[i + 1];
-        const mealRange = after ? `${item.end}–${after.start}` : `с ${item.end}`;
+      if (item.isAfterSecondLesson) {
+        const nextItem = viewItems[i + 1];
+        const mealRange = nextItem ? `${item.end}–${nextItem.start}` : `с ${item.end}`;
         html += `
           <div class="canteen">
-            <div class="canteen-info">
-              <div class="canteen-head">Столовая • после 2-го урока</div>
-              <div class="canteen-sub">1 этаж • идём кушать</div>
+            <div>
+              <div class="canteen-title">Столовая • после 2-го урока</div>
+              <div class="canteen-sub">1 этаж • важный приём пищи</div>
             </div>
-            <div class="canteen-time">${mealRange}</div>
+            <div class="canteen-badge">${mealRange}</div>
           </div>
         `;
       }
     });
 
     list.innerHTML = html;
+    renderEditorLists();
   }
 
-  document.getElementById("days").addEventListener("click", (e) => {
-    const btn = e.target.closest(".day");
-    if (!btn) return;
-    activeDayTab = Number(btn.dataset.day);
-    render();
+  function renderEditorLists() {
+    const lessonsWrap = document.getElementById("edLessonsList");
+    const bellsWrap = document.getElementById("edBellsList");
+    const items = buildSchedule(viewDay);
+    const bells = stateData.bells[viewDay] || [];
+
+    lessonsWrap.innerHTML = items.map((it, idx) => `
+      <div class="ed-item">
+        <div class="ed-item-main">
+          <strong>${it.isEvent ? "★ " + escapeHtml(it.name) : it.num + ". " + escapeHtml(it.name)}</strong>
+          <span class="hint-txt">${it.start}–${it.end}${it.isEvent ? " • событие" : ""}</span>
+        </div>
+        <div class="ed-item-btns">
+          <button class="btn-ghost" onclick="startEditLesson(${idx})">Изм.</button>
+          <button class="btn-del" onclick="deleteLesson(${idx})">Уд.</button>
+        </div>
+      </div>
+    `).join("") || `<div class="hint-txt">Список пуст</div>`;
+
+    bellsWrap.innerHTML = bells.map((b, idx) => `
+      <div class="ed-item">
+        <div class="ed-item-main">
+          <strong>Звонок ${idx + 1}: ${b.start} – ${b.end}</strong>
+          <span class="hint-txt">Длительность: ${Math.max(0, toMin(b.end) - toMin(b.start))} мин</span>
+        </div>
+        <div class="ed-item-btns">
+          <button class="btn-ghost" onclick="startEditBell(${idx})">Изм.</button>
+          <button class="btn-del" onclick="deleteBell(${idx})">Уд.</button>
+        </div>
+      </div>
+    `).join("") || `<div class="hint-txt">Звонков нет</div>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.startEditLesson = function(idx) {
+    const item = stateData.lessons[viewDay][idx];
+    if (!item) return;
+    editingLessonIdx = idx;
+    document.getElementById("edItemName").value = item.name;
+    document.getElementById("edItemIsEvent").checked = Boolean(item.isEvent);
+    document.getElementById("edSaveItemBtn").textContent = "Сохранить";
+    document.getElementById("edEditNotice").textContent = `Редактирование пункта #${idx + 1}`;
+  };
+
+  window.deleteLesson = function(idx) {
+    stateData.lessons[viewDay].splice(idx, 1);
+    if (editingLessonIdx === idx) {
+      editingLessonIdx = null;
+      document.getElementById("edItemName").value = "";
+      document.getElementById("edItemIsEvent").checked = false;
+      document.getElementById("edSaveItemBtn").textContent = "Добавить";
+      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+    }
+    saveData();
+    renderWidget();
+  };
+
+  window.startEditBell = function(idx) {
+    const b = stateData.bells[viewDay][idx];
+    if (!b) return;
+    editingBellIdx = idx;
+    document.getElementById("edBellStart").value = b.start;
+    document.getElementById("edBellEnd").value = b.end;
+    document.getElementById("edSaveBellBtn").textContent = "Сохранить звонок";
+  };
+
+  window.deleteBell = function(idx) {
+    stateData.bells[viewDay].splice(idx, 1);
+    if (editingBellIdx === idx) {
+      editingBellIdx = null;
+      document.getElementById("edSaveBellBtn").textContent = "Добавить звонок";
+    }
+    saveData();
+    renderWidget();
+  };
+
+  document.getElementById("edSaveItemBtn").addEventListener("click", () => {
+    const nameInput = document.getElementById("edItemName");
+    const isEventInput = document.getElementById("edItemIsEvent");
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    if (!Array.isArray(stateData.lessons[viewDay])) {
+      stateData.lessons[viewDay] = [];
+    }
+
+    const entry = { name, isEvent: isEventInput.checked };
+    if (editingLessonIdx !== null && stateData.lessons[viewDay][editingLessonIdx]) {
+      stateData.lessons[viewDay][editingLessonIdx] = entry;
+      editingLessonIdx = null;
+      document.getElementById("edSaveItemBtn").textContent = "Добавить";
+      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+    } else {
+      stateData.lessons[viewDay].push(entry);
+    }
+
+    nameInput.value = "";
+    isEventInput.checked = false;
+    saveData();
+    renderWidget();
   });
 
-  render();
-  setInterval(render, 1000);
+  document.getElementById("edSaveBellBtn").addEventListener("click", () => {
+    const start = document.getElementById("edBellStart").value;
+    const end = document.getElementById("edBellEnd").value;
+    if (!start || !end) return;
+
+    if (!Array.isArray(stateData.bells[viewDay])) {
+      stateData.bells[viewDay] = [];
+    }
+
+    if (editingBellIdx !== null && stateData.bells[viewDay][editingBellIdx]) {
+      stateData.bells[viewDay][editingBellIdx] = { start, end };
+      editingBellIdx = null;
+      document.getElementById("edSaveBellBtn").textContent = "Добавить звонок";
+    } else {
+      stateData.bells[viewDay].push({ start, end });
+    }
+
+    saveData();
+    renderWidget();
+  });
+
+  document.getElementById("btnToggleEditor").addEventListener("click", () => {
+    const ed = document.getElementById("editor");
+    const btn = document.getElementById("btnToggleEditor");
+    const isOpen = ed.classList.toggle("open");
+    btn.classList.toggle("active", isOpen);
+    renderEditorLists();
+  });
+
+  document.getElementById("btnRefreshNow").addEventListener("click", () => {
+    renderWidget();
+  });
+
+  document.querySelectorAll(".ed-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".ed-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const target = tab.dataset.tab;
+      document.getElementById("tabLessons").style.display = target === "lessons" ? "block" : "none";
+      document.getElementById("tabBells").style.display = target === "bells" ? "block" : "none";
+    });
+  });
+
+  document.getElementById("days").addEventListener("click", (e) => {
+    const btn = e.target.closest(".day-btn");
+    if (!btn) return;
+    viewDay = Number(btn.dataset.day);
+    editingLessonIdx = null;
+    editingBellIdx = null;
+    document.getElementById("edSaveItemBtn").textContent = "Добавить";
+    document.getElementById("edSaveBellBtn").textContent = "Добавить звонок";
+    document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+    renderWidget();
+  });
+
+  document.getElementById("btnResetDefault").addEventListener("click", () => {
+    stateData = cloneDefault();
+    editingLessonIdx = null;
+    editingBellIdx = null;
+    saveData();
+    renderWidget();
+  });
+
+  renderWidget();
 </script>
 </body>
   </html>
