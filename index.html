@@ -3,549 +3,626 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>6А — Расписание</title>
+<title>6А • Расписание</title>
 <style>
   :root {
-    --bg: #0b0d13;
-    --card: rgba(25, 29, 42, 0.75);
-    --border: rgba(255, 255, 255, 0.08);
-    --accent: #6c5ce7;
-    --accent-glow: rgba(108, 92, 231, 0.4);
-    --green: #00b894;
-    --orange: #fdcb6e;
-    --food: #ff7675;
-    --text: #ffffff;
-    --muted: #8b92a5;
+    --bg: #09090b;
+    --surface: #121216;
+    --surface-2: #18181d;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --ink: #f4f4f6;
+    --ink-dim: #8e8e98;
+    --ink-faint: #585862;
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --mint: #34d399;
+    --mint-soft: rgba(52, 211, 153, 0.13);
+    --coral: #fb7185;
+    --coral-soft: rgba(251, 113, 133, 0.15);
   }
 
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background: var(--bg);
-    background-image: 
-      radial-gradient(circle at 15% 15%, rgba(108, 92, 231, 0.18), transparent 40%),
-      radial-gradient(circle at 85% 85%, rgba(0, 184, 148, 0.12), transparent 40%);
-    color: var(--text);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
-    padding: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    line-height: 1.35;
   }
 
-  /* Верхняя панель */
-  .header {
+  .topbar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 4px 4px;
+    justify-content: space-between;
+    padding: 2px 4px;
   }
 
-  .badge-class {
-    background: linear-gradient(135deg, var(--accent), #a29bfe);
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.5px;
-    box-shadow: 0 4px 15px var(--accent-glow);
-  }
-
-  .clock {
-    font-size: 15px;
+  .class-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--muted);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .class-tag b {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .class-tag span {
+    color: var(--ink-dim);
+    font-weight: 500;
+  }
+
+  .live-clock {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-dim);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Главная карточка статуса */
-  .hero-card {
-    background: var(--card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 18px;
+  /* Главный блок текущего состояния */
+  .now-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 15px;
     position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   }
 
-  .status-pill {
+  .now-box.mode-food {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, var(--surface) 100%);
+  }
+
+  .now-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .state-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    margin-bottom: 10px;
+    padding: 3px 9px;
+    border-radius: 99px;
   }
 
-  .status-lesson { background: rgba(108, 92, 231, 0.2); color: #a29bfe; }
-  .status-break { background: rgba(0, 184, 148, 0.2); color: #55efc4; }
-  .status-food { background: rgba(255, 118, 117, 0.25); color: #ff7675; animation: pulse 2s infinite; }
-  .status-free { background: rgba(255, 255, 255, 0.1); color: var(--muted); }
+  .chip-lesson { background: var(--mint-soft); color: var(--mint); }
+  .chip-break  { background: rgba(255, 255, 255, 0.07); color: var(--ink-dim); }
+  .chip-food   { background: var(--amber-soft); color: var(--amber); }
+  .chip-idle   { background: rgba(255, 255, 255, 0.05); color: var(--ink-dim); }
 
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0.4); }
-    70% { box-shadow: 0 0 0 8px rgba(255, 118, 117, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0); }
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
+  .chip-dot {
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: currentColor;
   }
 
-  .main-title {
-    font-size: 24px;
+  .countdown {
+    font-size: 17px;
     font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 4px;
-  }
-
-  .sub-info {
-    font-size: 13px;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 8px;
-  }
-
-  .timer-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--text);
+    letter-spacing: -0.02em;
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Прогресс-бар */
-  .progress-wrap {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    margin-top: 14px;
-    overflow: hidden;
+  .now-subject {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 6px;
   }
 
-  .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--green));
-    border-radius: 10px;
-    transition: width 0.5s ease;
-  }
-
-  /* Переключатель дней */
-  .days-nav {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-
-  .day-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 8px 0;
-    border-radius: 12px;
+  .now-next {
     font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .day-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: transparent;
-    box-shadow: 0 4px 12px var(--accent-glow);
-  }
-
-  /* Список уроков */
-  .schedule-list {
+    color: var(--ink-dim);
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
 
-  .lesson-item {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 12px 14px;
+  .now-next strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .now-next .food-hint {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  .bar-track {
+    margin-top: 12px;
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ink);
+    border-radius: 99px;
+    transition: width 0.4s linear;
+  }
+
+  .mode-food .bar-fill {
+    background: var(--amber);
+  }
+
+  /* Дни недели */
+  .days {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+
+  .day-tab {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    border-radius: 11px;
+    padding: 7px 0;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .day-tab.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Список */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .row {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 10px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: transform 0.2s;
+    gap: 10px;
   }
 
-  .lesson-item.is-now {
-    border-color: var(--accent);
-    background: rgba(108, 92, 231, 0.14);
+  .row.now {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
   }
 
-  .lesson-item.is-next {
-    border-color: rgba(0, 184, 148, 0.5);
-  }
-
-  .lesson-left {
+  .row-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-width: 0;
   }
 
-  .lesson-num {
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
+  .idx {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-dim);
+    font-size: 11px;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--muted);
+    flex-shrink: 0;
   }
 
-  .is-now .lesson-num {
-    background: var(--accent);
-    color: #fff;
+  .row.now .idx {
+    background: var(--mint);
+    color: #07130e;
   }
 
-  .lesson-name {
-    font-size: 15px;
-    font-weight: 700;
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
-  .lesson-tag {
+  .subj {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .mark {
     font-size: 10px;
     font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 6px;
-    margin-left: 6px;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 5px;
   }
 
-  .tag-now { background: var(--accent); color: #fff; }
-  .tag-next { background: rgba(0, 184, 148, 0.25); color: #55efc4; }
+  .mark-now  { background: var(--mint-soft); color: var(--mint); }
+  .mark-next { background: rgba(255, 255, 255, 0.08); color: var(--ink-dim); }
 
-  .lesson-time {
+  .time {
     font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    font-weight: 500;
+    color: var(--ink-dim);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Плашка столовой */
-  .canteen-banner {
-    background: linear-gradient(135deg, rgba(255, 118, 117, 0.18), rgba(253, 203, 110, 0.15));
-    border: 1px dashed rgba(255, 118, 117, 0.6);
-    border-radius: 14px;
-    padding: 10px 14px;
+  /* Важная плашка: Столовая */
+  .food-card {
+    background: var(--amber-soft);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 13px;
+    padding: 10px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13px;
-    font-weight: 700;
-    color: #fab1a0;
+    gap: 8px;
   }
 
-  .canteen-banner span.highlight {
-    background: var(--food);
-    color: #0b0d13;
-    padding: 2px 8px;
-    border-radius: 8px;
+  .food-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .food-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--amber);
+    letter-spacing: 0.01em;
+  }
+
+  .food-place {
+    font-size: 11px;
+    color: #fcd34d;
+    opacity: 0.85;
+  }
+
+  .food-badge {
+    background: var(--amber);
+    color: #140e02;
     font-size: 11px;
     font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 </style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="badge-class">6А КЛАСС • КАБ. 19</div>
-    <div class="clock" id="clock">00:00:00</div>
+  <div class="topbar">
+    <div class="class-tag"><b>6А</b> <span>каб. 19</span></div>
+    <div class="live-clock" id="clock">--:--:--</div>
   </div>
 
-  <div class="hero-card">
-    <div class="status-pill status-free" id="statusPill">
-      <span class="dot"></span>
-      <span id="statusText">Загрузка...</span>
+  <section class="now-box mode-idle" id="nowBox">
+    <div class="now-top">
+      <div class="state-chip chip-idle" id="stateChip">
+        <span class="chip-dot"></span>
+        <span id="stateLabel">Загрузка</span>
+      </div>
+      <div class="countdown" id="countdown">--:--</div>
     </div>
-    <div class="main-title" id="mainTitle">—</div>
-    <div class="sub-info">
-      <span id="nextSub">Следующий: —</span>
-      <span class="timer-val" id="timer">--:--</span>
+    <div class="now-subject" id="nowSubject">—</div>
+    <div class="now-next">
+      <span id="nextLine">Далее: —</span>
+      <span id="slotWindow"></span>
     </div>
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-  </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </section>
 
-  <div class="days-nav" id="daysNav">
-    <button class="day-btn" data-day="1">ПН</button>
-    <button class="day-btn" data-day="2">ВТ</button>
-    <button class="day-btn" data-day="3">СР</button>
-    <button class="day-btn" data-day="4">ЧТ</button>
-    <button class="day-btn" data-day="5">ПТ</button>
-  </div>
+  <nav class="days" id="days">
+    <button class="day-tab" data-day="1">Пн</button>
+    <button class="day-tab" data-day="2">Вт</button>
+    <button class="day-tab" data-day="3">Ср</button>
+    <button class="day-tab" data-day="4">Чт</button>
+    <button class="day-tab" data-day="5">Пт</button>
+  </nav>
 
-  <div class="schedule-list" id="scheduleList"></div>
+  <main class="list" id="list"></main>
 
 <script>
-  // Расписание звонков: тип A (Пн, Чт, Пт), тип B (Вт, Ср)
+  // slot: 0 — утренний (8:00-8:30), 1..6 — обычные уроки по порядку
   const BELLS_A = [
-    { num: 0, start: "08:00", end: "08:30" },
-    { num: 1, start: "08:40", end: "09:20" },
-    { num: 2, start: "09:35", end: "10:15" },
-    { num: 3, start: "10:30", end: "11:10" },
-    { num: 4, start: "11:30", end: "12:10" },
-    { num: 5, start: "12:30", end: "13:10" },
-    { num: 6, start: "13:20", end: "14:00" }
+    { slot: 0, label: "0", start: "08:00", end: "08:30" },
+    { slot: 1, label: "1", start: "08:40", end: "09:20" },
+    { slot: 2, label: "2", start: "09:35", end: "10:15" },
+    { slot: 3, label: "3", start: "10:30", end: "11:10" },
+    { slot: 4, label: "4", start: "11:30", end: "12:10" },
+    { slot: 5, label: "5", start: "12:30", end: "13:10" },
+    { slot: 6, label: "6", start: "13:20", end: "14:00" }
   ];
 
   const BELLS_B = [
-    { num: 1, start: "08:00", end: "08:40" },
-    { num: 2, start: "08:50", end: "09:30" },
-    { num: 3, start: "09:45", end: "10:25" },
-    { num: 4, start: "10:40", end: "11:20" },
-    { num: 5, start: "11:40", end: "12:20" },
-    { num: 6, start: "12:40", end: "13:20" }
+    { slot: 1, label: "1", start: "08:00", end: "08:40" },
+    { slot: 2, label: "2", start: "08:50", end: "09:30" },
+    { slot: 3, label: "3", start: "09:45", end: "10:25" },
+    { slot: 4, label: "4", start: "10:40", end: "11:20" },
+    { slot: 5, label: "5", start: "11:40", end: "12:20" },
+    { slot: 6, label: "6", start: "12:40", end: "13:20" }
   ];
 
-  // Уроки 6А класса (с учетом ФГ в пятницу первым уроком)
-  const LESSONS = {
-    1: [ // Понедельник (звонки A)
-      { num: 0, name: "Разговоры о важном" },
-      { num: 1, name: "Русский язык" },
-      { num: 2, name: "История" },
-      { num: 3, name: "Математика" },
-      { num: 4, name: "Английский язык" },
-      { num: 5, name: "ИЗО" }
+  // Пятница: расписание звонков понедельника (BELLS_A), 1-й по счёту в день — ФГ
+  const SCHEDULE = {
+    1: [
+      { slot: 0, name: "Разговоры о важном" },
+      { slot: 1, name: "Русский язык" },
+      { slot: 2, name: "История" },
+      { slot: 3, name: "Математика" },
+      { slot: 4, name: "Английский язык" },
+      { slot: 5, name: "ИЗО" }
     ],
-    2: [ // Вторник (звонки B)
-      { num: 1, name: "Труд (технология)" },
-      { num: 2, name: "Русский язык" },
-      { num: 3, name: "Математика" },
-      { num: 4, name: "История" },
-      { num: 5, name: "Литература" }
+    2: [
+      { slot: 1, name: "Труд (технология)" },
+      { slot: 2, name: "Русский язык" },
+      { slot: 3, name: "Математика" },
+      { slot: 4, name: "История" },
+      { slot: 5, name: "Литература" }
     ],
-    3: [ // Среда (звонки B)
-      { num: 1, name: "Русский язык" },
-      { num: 2, name: "Биология" },
-      { num: 3, name: "Физкультура" },
-      { num: 4, name: "Математика" },
-      { num: 5, name: "Русский язык" }
+    3: [
+      { slot: 1, name: "Русский язык" },
+      { slot: 2, name: "Биология" },
+      { slot: 3, name: "Физкультура" },
+      { slot: 4, name: "Математика" },
+      { slot: 5, name: "Русский язык" }
     ],
-    4: [ // Четверг (звонки A)
-      { num: 0, name: "РМГ" },
-      { num: 1, name: "Русский язык" },
-      { num: 2, name: "Английский язык" },
-      { num: 3, name: "История" },
-      { num: 4, name: "Математика" },
-      { num: 5, name: "Физкультура" },
-      { num: 6, name: "Математика" }
+    4: [
+      { slot: 0, name: "РМГ" },
+      { slot: 1, name: "Русский язык" },
+      { slot: 2, name: "Английский язык" },
+      { slot: 3, name: "История" },
+      { slot: 4, name: "Математика" },
+      { slot: 5, name: "Физкультура" },
+      { slot: 6, name: "Математика" }
     ],
-    5: [ // Пятница (звонки A, 1-м уроком ФГ)
-      { num: 0, name: "ФГ (Функц. грамотность)" },
-      { num: 1, name: "Физкультура" },
-      { num: 2, name: "Английский язык" },
-      { num: 3, name: "Математика" },
-      { num: 4, name: "История" },
-      { num: 5, name: "Русский язык" }
+    5: [
+      { slot: 0, name: "ФГ" },
+      { slot: 1, name: "Физкультура" },
+      { slot: 2, name: "Английский язык" },
+      { slot: 3, name: "Математика" },
+      { slot: 4, name: "История" },
+      { slot: 5, name: "Русский язык" }
     ]
   };
 
-  let selectedDay = new Date().getDay();
-  if (selectedDay === 0 || selectedDay === 6) selectedDay = 1; // В выходные показываем ПН
+  let viewDay = new Date().getDay();
+  if (viewDay === 0 || viewDay === 6) viewDay = 1;
 
-  function toSec(timeStr) {
-    const [h, m] = timeStr.split(":").map(Number);
+  function toSec(t) {
+    const [h, m] = t.split(":").map(Number);
     return h * 3600 + m * 60;
   }
 
-  function formatTimer(sec) {
+  function fmt(sec) {
     if (sec < 0) sec = 0;
     const m = Math.floor(sec / 60);
     const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
-  function getBellsForDay(day) {
+  function bellsFor(day) {
     return (day === 1 || day === 4 || day === 5) ? BELLS_A : BELLS_B;
   }
 
-  function updateUI() {
+  function buildDayItems(day) {
+    const bells = bellsFor(day);
+    return SCHEDULE[day].map((item, idx) => {
+      const b = bells.find(x => x.slot === item.slot);
+      return {
+        idx,
+        slot: item.slot,
+        numText: b.label,
+        name: item.name,
+        start: b.start,
+        end: b.end,
+        startSec: toSec(b.start),
+        endSec: toSec(b.end),
+        isFoodAfter: item.slot === 2 // Столовая строго после 2-го урока
+      };
+    });
+  }
+
+  function tick() {
     const now = new Date();
     document.getElementById("clock").textContent = now.toTimeString().slice(0, 8);
 
-    const realDay = now.getDay();
-    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const today = now.getDay();
+    const sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-    const statusPill = document.getElementById("statusPill");
-    const statusText = document.getElementById("statusText");
-    const mainTitle = document.getElementById("mainTitle");
-    const nextSub = document.getElementById("nextSub");
-    const timerEl = document.getElementById("timer");
-    const progressBar = document.getElementById("progressBar");
+    const nowBox = document.getElementById("nowBox");
+    const stateChip = document.getElementById("stateChip");
+    const stateLabel = document.getElementById("stateLabel");
+    const countdown = document.getElementById("countdown");
+    const nowSubject = document.getElementById("nowSubject");
+    const nextLine = document.getElementById("nextLine");
+    const slotWindow = document.getElementById("slotWindow");
+    const barFill = document.getElementById("barFill");
 
-    let activeLessonNum = null;
-    let nextLessonNum = null;
+    nowBox.classList.remove("mode-food");
+    let activeIdx = null;
+    let nextIdx = null;
 
-    if (realDay >= 1 && realDay <= 5) {
-      const bells = getBellsForDay(realDay);
-      const dayLessons = LESSONS[realDay].map(l => {
-        const b = bells.find(x => x.num === l.num);
-        return { ...l, start: b.start, end: b.end, startSec: toSec(b.start), endSec: toSec(b.end) };
-      });
+    if (today >= 1 && today <= 5) {
+      const items = buildDayItems(today);
+      const first = items[0];
+      const last = items[items.length - 1];
 
-      const firstStart = dayLessons[0].startSec;
-      const lastEnd = dayLessons[dayLessons.length - 1].endSec;
-
-      if (curSec < firstStart) {
-        statusPill.className = "status-pill status-break";
-        statusText.textContent = "До начала уроков";
-        mainTitle.textContent = dayLessons[0].name;
-        nextSub.textContent = `Начало в ${dayLessons[0].start}`;
-        timerEl.textContent = formatTimer(firstStart - curSec);
-        progressBar.style.width = "0%";
-        nextLessonNum = dayLessons[0].num;
-      } else if (curSec >= lastEnd) {
-        statusPill.className = "status-pill status-free";
-        statusText.textContent = "Уроки закончились";
-        mainTitle.textContent = "Можно отдыхать!";
-        nextSub.textContent = "На сегодня всё";
-        timerEl.textContent = "ГОТОВО";
-        progressBar.style.width = "100%";
+      if (sec < first.startSec) {
+        stateChip.className = "state-chip chip-break";
+        stateLabel.textContent = "До начала";
+        nowSubject.textContent = first.name;
+        nextLine.innerHTML = `Старт в <strong>${first.start}</strong>`;
+        slotWindow.textContent = `${first.start}–${first.end}`;
+        countdown.textContent = fmt(first.startSec - sec);
+        barFill.style.width = "0%";
+        nextIdx = 0;
+      } else if (sec >= last.endSec) {
+        stateChip.className = "state-chip chip-idle";
+        stateLabel.textContent = "День завершён";
+        nowSubject.textContent = "Уроки закончились";
+        nextLine.innerHTML = `Отдыхай, <strong>6А</strong>`;
+        slotWindow.textContent = "";
+        countdown.textContent = "—";
+        barFill.style.width = "100%";
       } else {
-        // Ищем текущий урок или перемену
-        for (let i = 0; i < dayLessons.length; i++) {
-          const cur = dayLessons[i];
-          const nxt = dayLessons[i + 1];
+        for (let i = 0; i < items.length; i++) {
+          const cur = items[i];
+          const nxt = items[i + 1];
 
-          if (curSec >= cur.startSec && curSec < cur.endSec) {
-            activeLessonNum = cur.num;
-            nextLessonNum = nxt ? nxt.num : null;
-            statusPill.className = "status-pill status-lesson";
-            statusText.textContent = `Идёт ${cur.num === 0 ? "нулевой" : cur.num + "-й"} урок`;
-            mainTitle.textContent = cur.name;
-            
-            // Проверка на столовую после 2-го урока
-            if (cur.num === 2) {
-              nextSub.textContent = "Далее: 🍽 СТОЛОВАЯ (1 этаж)";
+          if (sec >= cur.startSec && sec < cur.endSec) {
+            activeIdx = i;
+            nextIdx = nxt ? i + 1 : null;
+            stateChip.className = "state-chip chip-lesson";
+            stateLabel.textContent = cur.slot === 0 ? "0-й урок" : `${cur.numText}-й урок`;
+            nowSubject.textContent = cur.name;
+            slotWindow.textContent = `${cur.start}–${cur.end}`;
+            countdown.textContent = fmt(cur.endSec - sec);
+            barFill.style.width = `${((sec - cur.startSec) / (cur.endSec - cur.startSec)) * 100}%`;
+
+            if (cur.isFoodAfter) {
+              nextLine.innerHTML = `Дальше: <span class="food-hint">Столовая (1 этаж)</span>`;
             } else {
-              nextSub.textContent = nxt ? `Далее: ${nxt.name}` : "Далее: домой!";
+              nextLine.innerHTML = nxt ? `Далее: <strong>${nxt.name}</strong>` : "Последний урок";
             }
-
-            const total = cur.endSec - cur.startSec;
-            const passed = curSec - cur.startSec;
-            progressBar.style.width = `${(passed / total) * 100}%`;
-            timerEl.textContent = formatTimer(cur.endSec - curSec);
             break;
           }
 
-          if (nxt && curSec >= cur.endSec && curSec < nxt.startSec) {
-            nextLessonNum = nxt.num;
-            const total = nxt.startSec - cur.endSec;
-            const passed = curSec - cur.endSec;
-            progressBar.style.width = `${(passed / total) * 100}%`;
-            timerEl.textContent = formatTimer(nxt.startSec - curSec);
+          if (nxt && sec >= cur.endSec && sec < nxt.startSec) {
+            nextIdx = i + 1;
+            countdown.textContent = fmt(nxt.startSec - sec);
+            barFill.style.width = `${((sec - cur.endSec) / (nxt.startSec - cur.endSec)) * 100}%`;
+            slotWindow.textContent = `${cur.end}–${nxt.start}`;
 
-            if (cur.num === 2) {
-              statusPill.className = "status-pill status-food";
-              statusText.textContent = "🍽 ИДЁМ В СТОЛОВУЮ!";
-              mainTitle.textContent = "Обед (1 этаж, столовая)";
-              nextSub.textContent = `Потом: ${nxt.name} в ${nxt.start}`;
+            if (cur.isFoodAfter) {
+              nowBox.classList.add("mode-food");
+              stateChip.className = "state-chip chip-food";
+              stateLabel.textContent = "Столовая";
+              nowSubject.textContent = "Идём есть • 1 этаж";
+              nextLine.innerHTML = `После обеда: <strong>${nxt.name}</strong> в ${nxt.start}`;
             } else {
-              statusPill.className = "status-pill status-break";
-              statusText.textContent = "Перемена";
-              mainTitle.textContent = `След: ${nxt.name}`;
-              nextSub.textContent = `Начало в ${nxt.start}`;
+              stateChip.className = "state-chip chip-break";
+              stateLabel.textContent = "Перемена";
+              nowSubject.textContent = nxt.name;
+              nextLine.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
             }
             break;
           }
         }
       }
     } else {
-      statusPill.className = "status-pill status-free";
-      statusText.textContent = "Выходной день";
-      mainTitle.textContent = "Уроков нет";
-      nextSub.textContent = "Отдыхай перед новой неделей";
-      timerEl.textContent = "00:00";
-      progressBar.style.width = "100%";
+      stateChip.className = "state-chip chip-idle";
+      stateLabel.textContent = "Выходной";
+      nowSubject.textContent = "Уроков нет";
+      nextLine.innerHTML = `Переключи день снизу, чтобы глянуть расписание`;
+      slotWindow.textContent = "";
+      countdown.textContent = "—";
+      barFill.style.width = "0%";
     }
 
-    renderList(realDay, activeLessonNum, nextLessonNum);
+    renderSchedule(today, activeIdx, nextIdx);
   }
 
-  function renderList(realDay, activeLessonNum, nextLessonNum) {
-    document.querySelectorAll(".day-btn").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === selectedDay);
+  function renderSchedule(today, activeIdx, nextIdx) {
+    document.querySelectorAll(".day-tab").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.day) === viewDay);
     });
 
-    const listEl = document.getElementById("scheduleList");
-    const bells = getBellsForDay(selectedDay);
-    const lessons = LESSONS[selectedDay];
-    const isToday = (selectedDay === realDay);
+    const list = document.getElementById("list");
+    const items = buildDayItems(viewDay);
+    const sameDay = (viewDay === today);
 
-    let html = "";
-    lessons.forEach(item => {
-      const b = bells.find(x => x.num === item.num);
-      const isNow = isToday && activeLessonNum === item.num;
-      const isNext = isToday && nextLessonNum === item.num;
+    let out = "";
+    items.forEach((item, i) => {
+      const isNow = sameDay && activeIdx === i;
+      const isNext = sameDay && nextIdx === i;
 
       let badge = "";
-      if (isNow) badge = `<span class="lesson-tag tag-now">СЕЙЧАС</span>`;
-      else if (isNext) badge = `<span class="lesson-tag tag-next">ДАЛЕЕ</span>`;
+      if (isNow) badge = `<span class="mark mark-now">сейчас</span>`;
+      else if (isNext) badge = `<span class="mark mark-next">далее</span>`;
 
-      html += `
-        <div class="lesson-item ${isNow ? "is-now" : ""} ${isNext ? "is-next" : ""}">
-          <div class="lesson-left">
-            <div class="lesson-num">${item.num === 0 ? "0" : item.num}</div>
-            <div class="lesson-name">${item.name}${badge}</div>
+      out += `
+        <div class="row ${isNow ? "now" : ""}">
+          <div class="row-left">
+            <div class="idx">${item.numText}</div>
+            <div class="title-wrap">
+              <span class="subj">${item.name}</span>
+              ${badge}
+            </div>
           </div>
-          <div class="lesson-time">${b.start} – ${b.end}</div>
+          <div class="time">${item.start}–${item.end}</div>
         </div>
       `;
 
-      // Вставляем яркую плашку столовой строго после 2-го урока
-      if (item.num === 2) {
-        const nextB = bells.find(x => x.num === 3);
-        html += `
-          <div class="canteen-banner">
-            <div>🍽 <strong>СТОЛОВАЯ</strong> • 1 этаж (после 2 урока)</div>
-            <span class="highlight">${b.end} – ${nextB.start}</span>
+      if (item.isFoodAfter) {
+        const afterFood = items[i + 1];
+        const foodTime = afterFood ? `${item.end}–${afterFood.start}` : `с ${item.end}`;
+        out += `
+          <div class="food-card">
+            <div class="food-main">
+              <div class="food-title">СТОЛОВАЯ • ПОСЛЕ 2-ГО УРОКА</div>
+              <div class="food-place">1 этаж • важный приём пищи</div>
+            </div>
+            <div class="food-badge">${foodTime}</div>
           </div>
         `;
       }
     });
 
-    listEl.innerHTML = html;
+    list.innerHTML = out;
   }
 
-  document.getElementById("daysNav").addEventListener("click", (e) => {
-    if (e.target.classList.contains("day-btn")) {
-      selectedDay = Number(e.target.dataset.day);
-      updateUI();
-    }
+  document.getElementById("days").addEventListener("click", (e) => {
+    const btn = e.target.closest(".day-tab");
+    if (!btn) return;
+    viewDay = Number(btn.dataset.day);
+    tick();
   });
 
-  updateUI();
-  setInterval(updateUI, 1000);
+  tick();
+  setInterval(tick, 1000);
 </script>
 </body>
 </html>
