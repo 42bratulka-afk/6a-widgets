@@ -3,22 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>6А — Виджет расписания</title>
+<title>6А — Виджет</title>
 <style>
   :root {
     --bg: #050507;
-    --panel: #0d0e13;
-    --panel-2: #14161f;
-    --line: rgba(255, 255, 255, 0.08);
-    --line-hi: rgba(255, 255, 255, 0.18);
-    --ink: #f6f7f9;
-    --sub: #9499a8;
-    --muted: #5b6070;
+    --panel: #0e1015;
+    --panel-2: #151821;
+    --line: rgba(255, 255, 255, 0.085);
+    --line-hi: rgba(255, 255, 255, 0.2);
+    --ink: #f7f8fb;
+    --sub: #989dab;
+    --muted: #5d6273;
     --live: #2dd4bf;
-    --live-bg: rgba(45, 212, 191, 0.13);
+    --live-bg: rgba(45, 212, 191, 0.14);
     --food: #fbbf24;
-    --food-bg: rgba(251, 191, 36, 0.14);
-    --food-line: rgba(251, 191, 36, 0.42);
+    --food-bg: rgba(251, 191, 36, 0.15);
+    --food-line: rgba(251, 191, 36, 0.45);
+    --violet: #a78bfa;
+    --violet-bg: rgba(167, 139, 250, 0.14);
     --danger: #fb7185;
     --danger-bg: rgba(251, 113, 133, 0.14);
   }
@@ -31,7 +33,9 @@
   }
 
   html, body {
-    min-height: 100%;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -42,17 +46,19 @@
     padding: 12px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 10px;
-    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255, 255, 255, 0.06), transparent 70%);
+    background-image: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(255, 255, 255, 0.07), transparent 72%);
   }
 
-  /* Верхняя панель: правый край свободен под кнопку обновления AnyWidget */
+  /* Верхняя панель: правый край свободен под системную кнопку обновления */
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     min-height: 30px;
+    flex-shrink: 0;
   }
 
   .left-meta {
@@ -80,7 +86,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-right: 36px; /* место под системную кнопку обновления виджета */
+    padding-right: 36px;
   }
 
   .mini-btn {
@@ -101,20 +107,24 @@
     border-color: var(--ink);
   }
 
-  /* Главная карточка */
+  /* Главная карточка на весь виджет */
   .hero {
-    background: linear-gradient(180deg, rgba(22, 24, 34, 0.94) 0%, rgba(12, 13, 19, 0.98) 100%);
+    flex: 1;
+    min-height: 148px;
+    background: linear-gradient(180deg, rgba(23, 26, 37, 0.95) 0%, rgba(12, 14, 20, 0.98) 100%);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 14px 15px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 26px rgba(0, 0, 0, 0.5);
   }
 
   .hero.is-food {
     border-color: var(--food-line);
-    background: linear-gradient(165deg, rgba(251, 191, 36, 0.12) 0%, rgba(12, 13, 19, 0.98) 65%);
+    background: linear-gradient(165deg, rgba(251, 191, 36, 0.14) 0%, rgba(12, 14, 20, 0.98) 65%);
   }
 
   .hero-top {
@@ -139,7 +149,7 @@
   .b-live  { background: var(--live-bg); color: var(--live); border: 1px solid rgba(45, 212, 191, 0.25); }
   .b-break { background: rgba(255, 255, 255, 0.06); color: var(--sub); border: 1px solid var(--line); }
   .b-food  { background: var(--food-bg); color: var(--food); border: 1px solid var(--food-line); }
-  .b-done  { background: rgba(255, 255, 255, 0.04); color: var(--muted); border: 1px solid var(--line); }
+  .b-done  { background: rgba(255, 255, 255, 0.05); color: var(--ink-2, #b0b6c6); border: 1px solid var(--line); }
 
   .dot {
     width: 6px;
@@ -149,10 +159,10 @@
   }
 
   .mins-pill {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--line);
     padding: 4px 10px;
     border-radius: 10px;
@@ -168,9 +178,16 @@
 
   .hero-title {
     font-size: 21px;
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.2;
+    line-height: 1.18;
+  }
+
+  .slang-line {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd2e1;
+    line-height: 1.3;
   }
 
   .hero-sub {
@@ -193,9 +210,9 @@
   }
 
   .progress {
-    height: 3px;
+    height: 4px;
     width: 100%;
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 999px;
     overflow: hidden;
   }
@@ -212,11 +229,67 @@
     background: var(--food);
   }
 
+  /* Блок Факт / Анекдот из интернета */
+  .fun-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .fun-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .fun-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--violet);
+  }
+
+  .fun-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .fun-btn {
+    appearance: none;
+    background: var(--violet-bg);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    color: #ddd6fe;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fun-btn:active {
+    background: var(--violet);
+    color: #090712;
+  }
+
+  .fun-text {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
   /* Дни недели */
   .days {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .day-btn {
@@ -225,7 +298,7 @@
     border: 1px solid var(--line);
     color: var(--sub);
     border-radius: 11px;
-    padding: 8px 0;
+    padding: 7px 0;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -248,7 +321,7 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 11px 13px;
+    padding: 10px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -328,7 +401,7 @@
     background: var(--food-bg);
     border: 1px solid var(--food-line);
     border-radius: 14px;
-    padding: 11px 13px;
+    padding: 10px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -359,7 +432,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Панель редактора */
+  /* Редактор */
   .editor {
     display: none;
     flex-direction: column;
@@ -520,7 +593,7 @@
       <span class="room-tag">каб. 19</span>
     </div>
     <div class="top-actions">
-      <button class="mini-btn" id="btnRefreshNow" title="Пересчитать сейчас">Обновить</button>
+      <button class="mini-btn" id="btnRefreshNow">Обновить</button>
       <button class="mini-btn" id="btnToggleEditor">Редактор</button>
     </div>
   </header>
@@ -533,12 +606,26 @@
       </span>
       <span class="mins-pill" id="minsPill">—</span>
     </div>
-    <div class="hero-title" id="heroTitle">—</div>
+    <div>
+      <div class="hero-title" id="heroTitle">—</div>
+      <div class="slang-line" id="slangLine"></div>
+    </div>
     <div class="hero-sub">
       <span id="heroSub">Далее: —</span>
       <span id="heroRange"></span>
     </div>
     <div class="progress"><i id="bar"></i></div>
+  </section>
+
+  <section class="fun-box">
+    <div class="fun-head">
+      <span class="fun-label" id="funLabel">Рандомный вайб • 6А</span>
+      <div class="fun-btns">
+        <button class="fun-btn" id="btnFact">Факт</button>
+        <button class="fun-btn" id="btnJoke">Анекдот</button>
+      </div>
+    </div>
+    <div class="fun-text" id="funText">Жми «Факт» или «Анекдот» — подтяну свежак из сети.</div>
   </section>
 
   <nav class="days" id="days">
@@ -590,7 +677,7 @@
   <main class="list" id="list"></main>
 
 <script>
-  const STORAGE_KEY = "widget_6a_custom_v1";
+  const STORAGE_KEY = "widget_6a_custom_v2";
 
   const DEFAULT_BELLS_A = [
     { start: "08:00", end: "08:30" },
@@ -612,7 +699,6 @@
   ];
 
   // Нумерация строго с 1-го урока (без нулевых уроков).
-  // В пятницу 1-м уроком идёт ФГ, звонки — как в понедельник.
   const DEFAULT_LESSONS = {
     1: [
       { name: "Разговоры о важном", isEvent: false },
@@ -654,6 +740,45 @@
       { name: "Русский язык", isEvent: false }
     ]
   };
+
+  // Сленговые приколы под каждое состояние
+  const SLANG_DONE = [
+    "Всё, квест на сегодня закрыт — можно лутать чилл и не думать про каб. 19.",
+    "Уроки отлетели, баланс сил восстановлен. 6А официально свободен!",
+    "Звонок прозвенел, мозг ушёл в афк. До завтра!"
+  ];
+
+  const SLANG_LIVE = [
+    "Сидим ровно, делаем вид что пишем конспект, но поглядываем на часы.",
+    "Мозг грузит инфу на 100%, но звонок всё равно ждём сильнее.",
+    "Режим вывоза урока активирован — держимся до перемены."
+  ];
+
+  const SLANG_BREAK = [
+    "Перемена пошла: успеваем зачиллить и не проспать следующий звонок.",
+    "Короткий перекур от учебников перед новым заходом."
+  ];
+
+  const SLANG_FOOD = [
+    "Легендарный рейд в столовку на 1 этаж после 2-го урока — кто первый, того и котлета!",
+    "Топливо для мозга на 1 этаже: заправляемся, пока не разобрали всё самое сочное."
+  ];
+
+  const FALLBACK_FACTS = [
+    "Осьминоги имеют три сердца и голубую кровь — звучит как босс из игры.",
+    "У мёда практически нет срока годности: съедобный мёд находили даже в древних гробницах.",
+    "Бананы с точки зрения ботаники — ягоды, а вот клубника — нет, чистый плот-твист."
+  ];
+
+  const FALLBACK_JOKES = [
+    "— Доктор, я всё время забываю, что только что сказал.\n— И давно это у вас?\n— Что у меня?",
+    "— Почему компьютер пошёл спать?\n— Потому что у него зависли все вкладки.",
+    "— Сколько нужно шестиклассников, чтобы вкрутить лампочку?\n— Ни одного, они просто скажут: «А в учебнике по-другому»."
+  ];
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
 
   function cloneDefault() {
     return {
@@ -744,6 +869,7 @@
     const badgeText = document.getElementById("badgeText");
     const minsPill = document.getElementById("minsPill");
     const heroTitle = document.getElementById("heroTitle");
+    const slangLine = document.getElementById("slangLine");
     const heroSub = document.getElementById("heroSub");
     const heroRange = document.getElementById("heroRange");
     const bar = document.getElementById("bar");
@@ -759,7 +885,8 @@
         badgeText.textContent = "Пусто";
         minsPill.textContent = "—";
         heroTitle.textContent = "Уроков не добавлено";
-        heroSub.innerHTML = `Открой <strong>Редактор</strong>, чтобы добавить`;
+        slangLine.textContent = "Расписание пустое — загляни в редактор и закинь уроки.";
+        heroSub.innerHTML = `Открой <strong>Редактор</strong>`;
         heroRange.textContent = "";
         bar.style.width = "0%";
       } else {
@@ -769,10 +896,11 @@
         if (nowMin < first.startMin) {
           const diff = first.startMin - nowMin;
           badge.className = "badge b-break";
-          badgeText.textContent = "До начала";
+          badgeText.textContent = "До старта";
           minsPill.textContent = `через ${minsWord(diff)}`;
           heroTitle.textContent = first.isEvent ? first.name : `${first.num}. ${first.name}`;
-          heroSub.innerHTML = `Начало в <strong>${first.start}</strong>`;
+          slangLine.textContent = "Утро в разгаре, ещё есть пару минут проснуться до звонка.";
+          heroSub.innerHTML = `Старт в <strong>${first.start}</strong>`;
           heroRange.textContent = `${first.start}–${first.end}`;
           bar.style.width = "0%";
           nextIdx = 0;
@@ -781,6 +909,7 @@
           badgeText.textContent = "День завершён";
           minsPill.textContent = "0 мин";
           heroTitle.textContent = "Уроки закончились";
+          slangLine.textContent = pickRandom(SLANG_DONE);
           heroSub.innerHTML = `Отдыхай, <strong>6А</strong>`;
           heroRange.textContent = "";
           bar.style.width = "100%";
@@ -799,15 +928,16 @@
               badgeText.textContent = cur.isEvent ? "Событие" : `${cur.num}-й урок`;
               minsPill.textContent = `конец через ${minsWord(leftMin)}`;
               heroTitle.textContent = cur.name;
+              slangLine.textContent = pickRandom(SLANG_LIVE);
               heroRange.textContent = `${cur.start}–${cur.end}`;
               bar.style.width = `${Math.min(100, Math.max(0, ((nowMin - cur.startMin) / totalMin) * 100))}%`;
 
               if (cur.isAfterSecondLesson) {
-                heroSub.innerHTML = `После урока: <span class="food-hi">Столовая (1 этаж)</span>`;
+                heroSub.innerHTML = `Дальше: <span class="food-hi">Столовая (1 этаж)</span>`;
               } else if (nxt) {
                 heroSub.innerHTML = `Далее: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong>`;
               } else {
-                heroSub.innerHTML = `Последний пункт на сегодня`;
+                heroSub.innerHTML = `Финальный урок на сегодня`;
               }
               break;
             }
@@ -826,11 +956,13 @@
                 badge.className = "badge b-food";
                 badgeText.textContent = "Столовая";
                 heroTitle.textContent = "Обед • 1 этаж";
-                heroSub.innerHTML = `Далее: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong> в ${nxt.start}`;
+                slangLine.textContent = pickRandom(SLANG_FOOD);
+                heroSub.innerHTML = `Дальше: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong> в ${nxt.start}`;
               } else {
                 badge.className = "badge b-break";
                 badgeText.textContent = "Перемена";
                 heroTitle.textContent = nxt.isEvent ? nxt.name : `${nxt.num}. ${nxt.name}`;
+                slangLine.textContent = pickRandom(SLANG_BREAK);
                 heroSub.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
               }
               break;
@@ -843,7 +975,8 @@
       badgeText.textContent = "Выходной";
       minsPill.textContent = "—";
       heroTitle.textContent = "Уроков нет";
-      heroSub.innerHTML = `Выбери день ниже, чтобы посмотреть расписание`;
+      slangLine.textContent = "Выходной режим включён — никаких звонков и домашек по расписанию.";
+      heroSub.innerHTML = `Выбери день ниже`;
       heroRange.textContent = "";
       bar.style.width = "0%";
     }
@@ -898,6 +1031,68 @@
 
     list.innerHTML = html;
     renderEditorLists();
+  }
+
+  async function fetchWithTimeout(url, ms = 4500) {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(id);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } catch (e) {
+      clearTimeout(id);
+      throw e;
+    }
+  }
+
+  async function translateToRu(text) {
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`;
+      const data = await fetchWithTimeout(url, 4000);
+      const translated = data?.responseData?.translatedText;
+      if (translated && !translated.toLowerCase().includes("query length limit")) {
+        return translated;
+      }
+    } catch {}
+    return text;
+  }
+
+  async function loadInternetFact() {
+    const label = document.getElementById("funLabel");
+    const box = document.getElementById("funText");
+    label.textContent = "Факт из сети";
+    box.textContent = "Тяну факт из интернета...";
+
+    try {
+      const data = await fetchWithTimeout("https://uselessfacts.jsph.pl/api/v2/facts/random?language=en");
+      if (data && data.text) {
+        const ru = await translateToRu(data.text);
+        box.textContent = ru;
+        return;
+      }
+    } catch {}
+
+    box.textContent = pickRandom(FALLBACK_FACTS);
+  }
+
+  async function loadInternetJoke() {
+    const label = document.getElementById("funLabel");
+    const box = document.getElementById("funText");
+    label.textContent = "Анекдот из сети";
+    box.textContent = "Ищу годный анекдот в сети...";
+
+    try {
+      const data = await fetchWithTimeout("https://geek-jokes.sameerkumar.website/api?format=json");
+      if (data && data.joke) {
+        const ru = await translateToRu(data.joke);
+        box.textContent = ru;
+        return;
+      }
+    } catch {}
+
+    box.textContent = pickRandom(FALLBACK_JOKES);
   }
 
   function renderEditorLists() {
@@ -1042,6 +1237,9 @@
     renderWidget();
   });
 
+  document.getElementById("btnFact").addEventListener("click", loadInternetFact);
+  document.getElementById("btnJoke").addEventListener("click", loadInternetJoke);
+
   document.querySelectorAll(".ed-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".ed-tab").forEach(t => t.classList.remove("active"));
@@ -1075,4 +1273,4 @@
   renderWidget();
 </script>
 </body>
-  </html>
+        </html>
