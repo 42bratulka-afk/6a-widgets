@@ -3,23 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>6А • Расписание</title>
+<title>6А — Расписание</title>
 <style>
   :root {
-    --bg: #09090b;
-    --surface: #121216;
-    --surface-2: #18181d;
-    --line: rgba(255, 255, 255, 0.08);
-    --line-strong: rgba(255, 255, 255, 0.16);
-    --ink: #f4f4f6;
-    --ink-dim: #8e8e98;
-    --ink-faint: #585862;
-    --amber: #f59e0b;
-    --amber-soft: rgba(245, 158, 11, 0.14);
-    --mint: #34d399;
-    --mint-soft: rgba(52, 211, 153, 0.13);
-    --coral: #fb7185;
-    --coral-soft: rgba(251, 113, 133, 0.15);
+    --bg: #070709;
+    --card: #101116;
+    --card-hi: #161820;
+    --border: rgba(255, 255, 255, 0.075);
+    --border-hi: rgba(255, 255, 255, 0.18);
+    --text: #f5f6f8;
+    --sub: #8a8f9e;
+    --muted: #555966;
+    --live: #2dd4bf;
+    --live-bg: rgba(45, 212, 191, 0.12);
+    --food: #fbbf24;
+    --food-bg: rgba(251, 191, 36, 0.13);
+    --food-border: rgba(251, 191, 36, 0.42);
   }
 
   * {
@@ -30,155 +29,171 @@
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
     padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .topbar {
+  /* Шапка */
+  .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 4px;
+    padding: 2px 2px;
   }
 
-  .class-tag {
-    display: inline-flex;
+  .brand {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--ink);
+    gap: 8px;
   }
 
-  .class-tag b {
-    background: var(--ink);
+  .class-badge {
+    background: var(--text);
     color: var(--bg);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: -0.01em;
   }
 
-  .class-tag span {
-    color: var(--ink-dim);
+  .room-text {
+    font-size: 12px;
+    color: var(--sub);
     font-weight: 500;
   }
 
-  .live-clock {
+  .clock {
     font-size: 12px;
     font-weight: 600;
-    color: var(--ink-dim);
+    color: var(--sub);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Главный блок текущего состояния */
-  .now-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
+  /* Главный статус-блок */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 15px;
-    position: relative;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
-  .now-box.mode-food {
-    border-color: rgba(245, 158, 11, 0.45);
-    background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, var(--surface) 100%);
+  .hero.is-food {
+    border-color: var(--food-border);
+    background: linear-gradient(165deg, rgba(251, 191, 36, 0.08), var(--card) 65%);
   }
 
-  .now-top {
+  .hero-row1 {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
   }
 
-  .state-chip {
+  .pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    padding: 3px 9px;
-    border-radius: 99px;
+    padding: 4px 9px;
+    border-radius: 999px;
   }
 
-  .chip-lesson { background: var(--mint-soft); color: var(--mint); }
-  .chip-break  { background: rgba(255, 255, 255, 0.07); color: var(--ink-dim); }
-  .chip-food   { background: var(--amber-soft); color: var(--amber); }
-  .chip-idle   { background: rgba(255, 255, 255, 0.05); color: var(--ink-dim); }
+  .pill-live {
+    background: var(--live-bg);
+    color: var(--live);
+  }
 
-  .chip-dot {
+  .pill-break {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--sub);
+  }
+
+  .pill-food {
+    background: var(--food-bg);
+    color: var(--food);
+  }
+
+  .pill-done {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+  }
+
+  .pulse {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: currentColor;
   }
 
-  .countdown {
-    font-size: 17px;
+  .timer {
+    font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums;
   }
 
-  .now-subject {
+  .hero-title {
     font-size: 21px;
-    font-weight: 800;
+    font-weight: 750;
     letter-spacing: -0.02em;
-    color: var(--ink);
-    margin-bottom: 6px;
+    line-height: 1.2;
+    color: var(--text);
   }
 
-  .now-next {
-    font-size: 12px;
-    color: var(--ink-dim);
+  .hero-sub {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    font-size: 12px;
+    color: var(--sub);
   }
 
-  .now-next strong {
-    color: var(--ink);
+  .hero-sub strong {
+    color: var(--text);
     font-weight: 600;
   }
 
-  .now-next .food-hint {
-    color: var(--amber);
+  .hero-sub .food-txt {
+    color: var(--food);
     font-weight: 700;
   }
 
-  .bar-track {
-    margin-top: 12px;
+  .progress {
     height: 3px;
     width: 100%;
-    background: rgba(255, 255, 255, 0.07);
-    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
     overflow: hidden;
+    margin-top: 2px;
   }
 
-  .bar-fill {
+  .progress > i {
+    display: block;
     height: 100%;
     width: 0%;
-    background: var(--ink);
-    border-radius: 99px;
-    transition: width 0.4s linear;
+    background: var(--text);
+    border-radius: 999px;
+    transition: width 0.35s linear;
   }
 
-  .mode-food .bar-fill {
-    background: var(--amber);
+  .hero.is-food .progress > i {
+    background: var(--food);
   }
 
   /* Дни недели */
@@ -188,140 +203,151 @@
     gap: 5px;
   }
 
-  .day-tab {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--ink-dim);
+  .day {
+    appearance: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--sub);
     border-radius: 11px;
-    padding: 7px 0;
+    padding: 8px 0;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
-  .day-tab.active {
-    background: var(--ink);
+  .day.active {
+    background: var(--text);
     color: var(--bg);
-    border-color: var(--ink);
+    border-color: var(--text);
   }
 
-  /* Список */
+  /* Список уроков */
   .list {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  .row {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: 10px 12px;
+  .item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .row.now {
-    border-color: var(--line-strong);
-    background: var(--surface-2);
+  .item.now {
+    background: var(--card-hi);
+    border-color: var(--border-hi);
   }
 
-  .row-left {
+  .item-l {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     min-width: 0;
   }
 
-  .idx {
+  .num {
     width: 24px;
     height: 24px;
     border-radius: 7px;
     background: rgba(255, 255, 255, 0.05);
-    color: var(--ink-dim);
-    font-size: 11px;
-    font-weight: 800;
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
-  .row.now .idx {
-    background: var(--mint);
-    color: #07130e;
+  .item.now .num {
+    background: var(--live);
+    color: #051412;
+    font-weight: 800;
   }
 
-  .title-wrap {
+  .item-title-wrap {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
   }
 
-  .subj {
+  .name {
     font-size: 14px;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--text);
   }
 
-  .mark {
+  .tag {
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.04em;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
     padding: 2px 6px;
     border-radius: 5px;
   }
 
-  .mark-now  { background: var(--mint-soft); color: var(--mint); }
-  .mark-next { background: rgba(255, 255, 255, 0.08); color: var(--ink-dim); }
+  .tag-now {
+    background: var(--live-bg);
+    color: var(--live);
+  }
+
+  .tag-next {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--sub);
+  }
 
   .time {
     font-size: 12px;
     font-weight: 500;
-    color: var(--ink-dim);
+    color: var(--sub);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Важная плашка: Столовая */
-  .food-card {
-    background: var(--amber-soft);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    border-radius: 13px;
-    padding: 10px 12px;
+  /* Выделенная столовая */
+  .canteen {
+    background: var(--food-bg);
+    border: 1px solid var(--food-border);
+    border-radius: 14px;
+    padding: 11px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
 
-  .food-main {
+  .canteen-info {
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
 
-  .food-title {
-    font-size: 13px;
+  .canteen-head {
+    font-size: 12px;
     font-weight: 800;
-    color: var(--amber);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
+    color: var(--food);
+    text-transform: uppercase;
   }
 
-  .food-place {
+  .canteen-sub {
     font-size: 11px;
-    color: #fcd34d;
+    color: #fde68a;
     opacity: 0.85;
   }
 
-  .food-badge {
-    background: var(--amber);
-    color: #140e02;
+  .canteen-time {
+    background: var(--food);
+    color: #161003;
     font-size: 11px;
     font-weight: 800;
     padding: 4px 8px;
@@ -333,262 +359,264 @@
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="class-tag"><b>6А</b> <span>каб. 19</span></div>
-    <div class="live-clock" id="clock">--:--:--</div>
-  </div>
+  <header class="top">
+    <div class="brand">
+      <span class="class-badge">6А</span>
+      <span class="room-text">каб. 19</span>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </header>
 
-  <section class="now-box mode-idle" id="nowBox">
-    <div class="now-top">
-      <div class="state-chip chip-idle" id="stateChip">
-        <span class="chip-dot"></span>
-        <span id="stateLabel">Загрузка</span>
-      </div>
-      <div class="countdown" id="countdown">--:--</div>
+  <section class="hero" id="hero">
+    <div class="hero-row1">
+      <span class="pill pill-done" id="pill">
+        <span class="pulse"></span>
+        <span id="pillText">Загрузка</span>
+      </span>
+      <span class="timer" id="timer">--:--</span>
     </div>
-    <div class="now-subject" id="nowSubject">—</div>
-    <div class="now-next">
-      <span id="nextLine">Далее: —</span>
-      <span id="slotWindow"></span>
+    <div class="hero-title" id="heroTitle">—</div>
+    <div class="hero-sub">
+      <span id="heroSub">Далее: —</span>
+      <span id="heroRange"></span>
     </div>
-    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="progress"><i id="bar"></i></div>
   </section>
 
   <nav class="days" id="days">
-    <button class="day-tab" data-day="1">Пн</button>
-    <button class="day-tab" data-day="2">Вт</button>
-    <button class="day-tab" data-day="3">Ср</button>
-    <button class="day-tab" data-day="4">Чт</button>
-    <button class="day-tab" data-day="5">Пт</button>
+    <button class="day" data-day="1">Пн</button>
+    <button class="day" data-day="2">Вт</button>
+    <button class="day" data-day="3">Ср</button>
+    <button class="day" data-day="4">Чт</button>
+    <button class="day" data-day="5">Пт</button>
   </nav>
 
   <main class="list" id="list"></main>
 
 <script>
-  // slot: 0 — утренний (8:00-8:30), 1..6 — обычные уроки по порядку
-  const BELLS_A = [
-    { slot: 0, label: "0", start: "08:00", end: "08:30" },
-    { slot: 1, label: "1", start: "08:40", end: "09:20" },
-    { slot: 2, label: "2", start: "09:35", end: "10:15" },
-    { slot: 3, label: "3", start: "10:30", end: "11:10" },
-    { slot: 4, label: "4", start: "11:30", end: "12:10" },
-    { slot: 5, label: "5", start: "12:30", end: "13:10" },
-    { slot: 6, label: "6", start: "13:20", end: "14:00" }
+  // Звонки:
+  // Пн, Чт и Пт идут по сетке понедельника/четверга
+  // Вт, Ср идут по сетке вторника/среды
+  const BELLS_MON_THU_FRI = [
+    { start: "08:00", end: "08:30" },
+    { start: "08:40", end: "09:20" },
+    { start: "09:35", end: "10:15" },
+    { start: "10:30", end: "11:10" },
+    { start: "11:30", end: "12:10" },
+    { start: "12:30", end: "13:10" },
+    { start: "13:20", end: "14:00" }
   ];
 
-  const BELLS_B = [
-    { slot: 1, label: "1", start: "08:00", end: "08:40" },
-    { slot: 2, label: "2", start: "08:50", end: "09:30" },
-    { slot: 3, label: "3", start: "09:45", end: "10:25" },
-    { slot: 4, label: "4", start: "10:40", end: "11:20" },
-    { slot: 5, label: "5", start: "11:40", end: "12:20" },
-    { slot: 6, label: "6", start: "12:40", end: "13:20" }
+  const BELLS_TUE_WED = [
+    { start: "08:00", end: "08:40" },
+    { start: "08:50", end: "09:30" },
+    { start: "09:45", end: "10:25" },
+    { start: "10:40", end: "11:20" },
+    { start: "11:40", end: "12:20" },
+    { start: "12:40", end: "13:20" }
   ];
 
-  // Пятница: расписание звонков понедельника (BELLS_A), 1-й по счёту в день — ФГ
-  const SCHEDULE = {
+  // Все уроки пронумерованы строго с 1-го по порядку (без нулевых уроков).
+  // В пятницу 1-м уроком идёт ФГ, расписание звонков — как в понедельник.
+  // Столовая всегда после 2-го урока (lessonNum === 2).
+  const LESSONS_BY_DAY = {
     1: [
-      { slot: 0, name: "Разговоры о важном" },
-      { slot: 1, name: "Русский язык" },
-      { slot: 2, name: "История" },
-      { slot: 3, name: "Математика" },
-      { slot: 4, name: "Английский язык" },
-      { slot: 5, name: "ИЗО" }
+      "Разговоры о важном",
+      "Русский язык",
+      "История",
+      "Математика",
+      "Английский язык",
+      "ИЗО"
     ],
     2: [
-      { slot: 1, name: "Труд (технология)" },
-      { slot: 2, name: "Русский язык" },
-      { slot: 3, name: "Математика" },
-      { slot: 4, name: "История" },
-      { slot: 5, name: "Литература" }
+      "Труд (технология)",
+      "Русский язык",
+      "Математика",
+      "История",
+      "Литература"
     ],
     3: [
-      { slot: 1, name: "Русский язык" },
-      { slot: 2, name: "Биология" },
-      { slot: 3, name: "Физкультура" },
-      { slot: 4, name: "Математика" },
-      { slot: 5, name: "Русский язык" }
+      "Русский язык",
+      "Биология",
+      "Физкультура",
+      "Математика",
+      "Русский язык"
     ],
     4: [
-      { slot: 0, name: "РМГ" },
-      { slot: 1, name: "Русский язык" },
-      { slot: 2, name: "Английский язык" },
-      { slot: 3, name: "История" },
-      { slot: 4, name: "Математика" },
-      { slot: 5, name: "Физкультура" },
-      { slot: 6, name: "Математика" }
+      "РМГ",
+      "Русский язык",
+      "Английский язык",
+      "История",
+      "Математика",
+      "Физкультура",
+      "Математика"
     ],
     5: [
-      { slot: 0, name: "ФГ" },
-      { slot: 1, name: "Физкультура" },
-      { slot: 2, name: "Английский язык" },
-      { slot: 3, name: "Математика" },
-      { slot: 4, name: "История" },
-      { slot: 5, name: "Русский язык" }
+      "ФГ",
+      "Физкультура",
+      "Английский язык",
+      "Математика",
+      "История",
+      "Русский язык"
     ]
   };
 
-  let viewDay = new Date().getDay();
-  if (viewDay === 0 || viewDay === 6) viewDay = 1;
+  let activeDayTab = new Date().getDay();
+  if (activeDayTab === 0 || activeDayTab === 6) activeDayTab = 1;
 
-  function toSec(t) {
-    const [h, m] = t.split(":").map(Number);
+  function secOf(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
     return h * 3600 + m * 60;
   }
 
-  function fmt(sec) {
-    if (sec < 0) sec = 0;
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  function fmtSec(diff) {
+    const s = Math.max(0, Math.floor(diff));
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
   }
 
-  function bellsFor(day) {
-    return (day === 1 || day === 4 || day === 5) ? BELLS_A : BELLS_B;
-  }
-
-  function buildDayItems(day) {
-    const bells = bellsFor(day);
-    return SCHEDULE[day].map((item, idx) => {
-      const b = bells.find(x => x.slot === item.slot);
+  function getDaySchedule(day) {
+    const bells = (day === 1 || day === 4 || day === 5) ? BELLS_MON_THU_FRI : BELLS_TUE_WED;
+    const names = LESSONS_BY_DAY[day] || [];
+    return names.map((name, i) => {
+      const lessonNum = i + 1; // Строго 1, 2, 3...
+      const bell = bells[i] || bells[bells.length - 1];
       return {
-        idx,
-        slot: item.slot,
-        numText: b.label,
-        name: item.name,
-        start: b.start,
-        end: b.end,
-        startSec: toSec(b.start),
-        endSec: toSec(b.end),
-        isFoodAfter: item.slot === 2 // Столовая строго после 2-го урока
+        index: i,
+        num: lessonNum,
+        name,
+        start: bell.start,
+        end: bell.end,
+        startSec: secOf(bell.start),
+        endSec: secOf(bell.end),
+        isAfterCanteen: lessonNum === 2
       };
     });
   }
 
-  function tick() {
+  function render() {
     const now = new Date();
     document.getElementById("clock").textContent = now.toTimeString().slice(0, 8);
 
-    const today = now.getDay();
-    const sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const realDay = now.getDay();
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-    const nowBox = document.getElementById("nowBox");
-    const stateChip = document.getElementById("stateChip");
-    const stateLabel = document.getElementById("stateLabel");
-    const countdown = document.getElementById("countdown");
-    const nowSubject = document.getElementById("nowSubject");
-    const nextLine = document.getElementById("nextLine");
-    const slotWindow = document.getElementById("slotWindow");
-    const barFill = document.getElementById("barFill");
+    const hero = document.getElementById("hero");
+    const pill = document.getElementById("pill");
+    const pillText = document.getElementById("pillText");
+    const timer = document.getElementById("timer");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroSub = document.getElementById("heroSub");
+    const heroRange = document.getElementById("heroRange");
+    const bar = document.getElementById("bar");
 
-    nowBox.classList.remove("mode-food");
-    let activeIdx = null;
+    hero.classList.remove("is-food");
+    let currentIdx = null;
     let nextIdx = null;
 
-    if (today >= 1 && today <= 5) {
-      const items = buildDayItems(today);
+    if (realDay >= 1 && realDay <= 5) {
+      const items = getDaySchedule(realDay);
       const first = items[0];
       const last = items[items.length - 1];
 
-      if (sec < first.startSec) {
-        stateChip.className = "state-chip chip-break";
-        stateLabel.textContent = "До начала";
-        nowSubject.textContent = first.name;
-        nextLine.innerHTML = `Старт в <strong>${first.start}</strong>`;
-        slotWindow.textContent = `${first.start}–${first.end}`;
-        countdown.textContent = fmt(first.startSec - sec);
-        barFill.style.width = "0%";
+      if (nowSec < first.startSec) {
+        pill.className = "pill pill-break";
+        pillText.textContent = "До начала";
+        timer.textContent = fmtSec(first.startSec - nowSec);
+        heroTitle.textContent = `${first.num}. ${first.name}`;
+        heroSub.innerHTML = `Старт в <strong>${first.start}</strong>`;
+        heroRange.textContent = `${first.start}–${first.end}`;
+        bar.style.width = "0%";
         nextIdx = 0;
-      } else if (sec >= last.endSec) {
-        stateChip.className = "state-chip chip-idle";
-        stateLabel.textContent = "День завершён";
-        nowSubject.textContent = "Уроки закончились";
-        nextLine.innerHTML = `Отдыхай, <strong>6А</strong>`;
-        slotWindow.textContent = "";
-        countdown.textContent = "—";
-        barFill.style.width = "100%";
+      } else if (nowSec >= last.endSec) {
+        pill.className = "pill pill-done";
+        pillText.textContent = "Уроки закончились";
+        timer.textContent = "—";
+        heroTitle.textContent = "На сегодня всё";
+        heroSub.innerHTML = `Отдыхай, <strong>6А</strong>`;
+        heroRange.textContent = "";
+        bar.style.width = "100%";
       } else {
         for (let i = 0; i < items.length; i++) {
           const cur = items[i];
           const nxt = items[i + 1];
 
-          if (sec >= cur.startSec && sec < cur.endSec) {
-            activeIdx = i;
+          if (nowSec >= cur.startSec && nowSec < cur.endSec) {
+            currentIdx = i;
             nextIdx = nxt ? i + 1 : null;
-            stateChip.className = "state-chip chip-lesson";
-            stateLabel.textContent = cur.slot === 0 ? "0-й урок" : `${cur.numText}-й урок`;
-            nowSubject.textContent = cur.name;
-            slotWindow.textContent = `${cur.start}–${cur.end}`;
-            countdown.textContent = fmt(cur.endSec - sec);
-            barFill.style.width = `${((sec - cur.startSec) / (cur.endSec - cur.startSec)) * 100}%`;
+            pill.className = "pill pill-live";
+            pillText.textContent = `${cur.num}-й урок`;
+            timer.textContent = fmtSec(cur.endSec - nowSec);
+            heroTitle.textContent = cur.name;
+            heroRange.textContent = `${cur.start}–${cur.end}`;
+            bar.style.width = `${((nowSec - cur.startSec) / (cur.endSec - cur.startSec)) * 100}%`;
 
-            if (cur.isFoodAfter) {
-              nextLine.innerHTML = `Дальше: <span class="food-hint">Столовая (1 этаж)</span>`;
+            if (cur.isAfterCanteen) {
+              heroSub.innerHTML = `После урока: <span class="food-txt">Столовая (1 этаж)</span>`;
+            } else if (nxt) {
+              heroSub.innerHTML = `Далее: <strong>${nxt.num}. ${nxt.name}</strong>`;
             } else {
-              nextLine.innerHTML = nxt ? `Далее: <strong>${nxt.name}</strong>` : "Последний урок";
+              heroSub.innerHTML = `Последний урок на сегодня`;
             }
             break;
           }
 
-          if (nxt && sec >= cur.endSec && sec < nxt.startSec) {
+          if (nxt && nowSec >= cur.endSec && nowSec < nxt.startSec) {
             nextIdx = i + 1;
-            countdown.textContent = fmt(nxt.startSec - sec);
-            barFill.style.width = `${((sec - cur.endSec) / (nxt.startSec - cur.endSec)) * 100}%`;
-            slotWindow.textContent = `${cur.end}–${nxt.start}`;
+            timer.textContent = fmtSec(nxt.startSec - nowSec);
+            heroRange.textContent = `${cur.end}–${nxt.start}`;
+            bar.style.width = `${((nowSec - cur.endSec) / (nxt.startSec - cur.endSec)) * 100}%`;
 
-            if (cur.isFoodAfter) {
-              nowBox.classList.add("mode-food");
-              stateChip.className = "state-chip chip-food";
-              stateLabel.textContent = "Столовая";
-              nowSubject.textContent = "Идём есть • 1 этаж";
-              nextLine.innerHTML = `После обеда: <strong>${nxt.name}</strong> в ${nxt.start}`;
+            if (cur.isAfterCanteen) {
+              hero.classList.add("is-food");
+              pill.className = "pill pill-food";
+              pillText.textContent = "Столовая";
+              heroTitle.textContent = "Обед • 1 этаж";
+              heroSub.innerHTML = `Дальше: <strong>${nxt.num}. ${nxt.name}</strong> в ${nxt.start}`;
             } else {
-              stateChip.className = "state-chip chip-break";
-              stateLabel.textContent = "Перемена";
-              nowSubject.textContent = nxt.name;
-              nextLine.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
+              pill.className = "pill pill-break";
+              pillText.textContent = "Перемена";
+              heroTitle.textContent = `${nxt.num}. ${nxt.name}`;
+              heroSub.innerHTML = `Начало в <strong>${nxt.start}</strong>`;
             }
             break;
           }
         }
       }
     } else {
-      stateChip.className = "state-chip chip-idle";
-      stateLabel.textContent = "Выходной";
-      nowSubject.textContent = "Уроков нет";
-      nextLine.innerHTML = `Переключи день снизу, чтобы глянуть расписание`;
-      slotWindow.textContent = "";
-      countdown.textContent = "—";
-      barFill.style.width = "0%";
+      pill.className = "pill pill-done";
+      pillText.textContent = "Выходной";
+      timer.textContent = "—";
+      heroTitle.textContent = "Уроков нет";
+      heroSub.innerHTML = `Выбери день ниже, чтобы посмотреть расписание`;
+      heroRange.textContent = "";
+      bar.style.width = "0%";
     }
 
-    renderSchedule(today, activeIdx, nextIdx);
-  }
-
-  function renderSchedule(today, activeIdx, nextIdx) {
-    document.querySelectorAll(".day-tab").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === viewDay);
+    document.querySelectorAll(".day").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.day) === activeDayTab);
     });
 
     const list = document.getElementById("list");
-    const items = buildDayItems(viewDay);
-    const sameDay = (viewDay === today);
+    const viewItems = getDaySchedule(activeDayTab);
+    const sameDay = (activeDayTab === realDay);
 
-    let out = "";
-    items.forEach((item, i) => {
-      const isNow = sameDay && activeIdx === i;
+    let html = "";
+    viewItems.forEach((item, i) => {
+      const isNow = sameDay && currentIdx === i;
       const isNext = sameDay && nextIdx === i;
 
       let badge = "";
-      if (isNow) badge = `<span class="mark mark-now">сейчас</span>`;
-      else if (isNext) badge = `<span class="mark mark-next">далее</span>`;
+      if (isNow) badge = `<span class="tag tag-now">сейчас</span>`;
+      else if (isNext) badge = `<span class="tag tag-next">далее</span>`;
 
-      out += `
-        <div class="row ${isNow ? "now" : ""}">
-          <div class="row-left">
-            <div class="idx">${item.numText}</div>
-            <div class="title-wrap">
-              <span class="subj">${item.name}</span>
+      html += `
+        <div class="item ${isNow ? "now" : ""}">
+          <div class="item-l">
+            <div class="num">${item.num}</div>
+            <div class="item-title-wrap">
+              <span class="name">${item.name}</span>
               ${badge}
             </div>
           </div>
@@ -596,33 +624,33 @@
         </div>
       `;
 
-      if (item.isFoodAfter) {
-        const afterFood = items[i + 1];
-        const foodTime = afterFood ? `${item.end}–${afterFood.start}` : `с ${item.end}`;
-        out += `
-          <div class="food-card">
-            <div class="food-main">
-              <div class="food-title">СТОЛОВАЯ • ПОСЛЕ 2-ГО УРОКА</div>
-              <div class="food-place">1 этаж • важный приём пищи</div>
+      if (item.isAfterCanteen) {
+        const after = viewItems[i + 1];
+        const mealRange = after ? `${item.end}–${after.start}` : `с ${item.end}`;
+        html += `
+          <div class="canteen">
+            <div class="canteen-info">
+              <div class="canteen-head">Столовая • после 2-го урока</div>
+              <div class="canteen-sub">1 этаж • идём кушать</div>
             </div>
-            <div class="food-badge">${foodTime}</div>
+            <div class="canteen-time">${mealRange}</div>
           </div>
         `;
       }
     });
 
-    list.innerHTML = out;
+    list.innerHTML = html;
   }
 
   document.getElementById("days").addEventListener("click", (e) => {
-    const btn = e.target.closest(".day-tab");
+    const btn = e.target.closest(".day");
     if (!btn) return;
-    viewDay = Number(btn.dataset.day);
-    tick();
+    activeDayTab = Number(btn.dataset.day);
+    render();
   });
 
-  tick();
-  setInterval(tick, 1000);
+  render();
+  setInterval(render, 1000);
 </script>
 </body>
-</html>
+  </html>
