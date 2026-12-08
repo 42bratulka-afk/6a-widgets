@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>6А — Виджет</title>
+<title>6А • Расписание</title>
 <style>
   :root {
     --bg: #050507;
-    --panel: #0e1015;
-    --panel-2: #151821;
-    --line: rgba(255, 255, 255, 0.085);
-    --line-hi: rgba(255, 255, 255, 0.2);
+    --panel: #0d0f14;
+    --panel-2: #141720;
+    --panel-3: #1b1f2b;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-hi: rgba(255, 255, 255, 0.18);
     --ink: #f7f8fb;
-    --sub: #989dab;
-    --muted: #5d6273;
+    --sub: #959ba9;
+    --muted: #5a6070;
     --live: #2dd4bf;
-    --live-bg: rgba(45, 212, 191, 0.14);
+    --live-bg: rgba(45, 212, 191, 0.13);
     --food: #fbbf24;
-    --food-bg: rgba(251, 191, 36, 0.15);
-    --food-line: rgba(251, 191, 36, 0.45);
+    --food-bg: rgba(251, 191, 36, 0.14);
+    --food-line: rgba(251, 191, 36, 0.42);
     --violet: #a78bfa;
     --violet-bg: rgba(167, 139, 250, 0.14);
     --danger: #fb7185;
@@ -34,7 +35,6 @@
 
   html, body {
     width: 100%;
-    height: 100%;
     min-height: 100vh;
     background: var(--bg);
     color: var(--ink);
@@ -43,22 +43,22 @@
   }
 
   body {
-    padding: 12px;
+    padding: 12px 12px 24px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 10px;
-    background-image: radial-gradient(ellipse 85% 45% at 50% -10%, rgba(255, 255, 255, 0.07), transparent 72%);
+    background-image:
+      radial-gradient(ellipse 90% 35% at 50% -5%, rgba(45, 212, 191, 0.07), transparent 70%),
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
   }
 
-  /* Верхняя панель: правый край свободен под системную кнопку обновления */
+  /* Верхняя панель */
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     min-height: 30px;
-    flex-shrink: 0;
   }
 
   .left-meta {
@@ -68,12 +68,13 @@
   }
 
   .cls-tag {
-    background: #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #dcdde2 100%);
     color: #06070a;
     font-size: 12px;
     font-weight: 800;
     padding: 3px 9px;
     border-radius: 7px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   }
 
   .room-tag {
@@ -86,7 +87,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-right: 36px;
+    padding-right: 36px; /* место под кнопку обновления AnyWidget */
   }
 
   .mini-btn {
@@ -99,32 +100,38 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
   }
 
-  .mini-btn:active, .mini-btn.active {
+  .mini-btn:active {
+    transform: scale(0.96);
+  }
+
+  .mini-btn.active {
     background: var(--ink);
     color: var(--bg);
     border-color: var(--ink);
   }
 
-  /* Главная карточка на весь виджет */
+  /* Главная карточка статуса */
   .hero {
-    flex: 1;
-    min-height: 148px;
-    background: linear-gradient(180deg, rgba(23, 26, 37, 0.95) 0%, rgba(12, 14, 20, 0.98) 100%);
+    background: linear-gradient(180deg, rgba(22, 25, 36, 0.96) 0%, rgba(11, 13, 19, 0.99) 100%);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 14px 15px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 26px rgba(0, 0, 0, 0.5);
+    gap: 9px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px rgba(0, 0, 0, 0.45);
   }
 
   .hero.is-food {
     border-color: var(--food-line);
-    background: linear-gradient(165deg, rgba(251, 191, 36, 0.14) 0%, rgba(12, 14, 20, 0.98) 65%);
+    background: linear-gradient(165deg, rgba(251, 191, 36, 0.14) 0%, rgba(11, 13, 19, 0.99) 65%);
+  }
+
+  .hero.is-live {
+    border-color: rgba(45, 212, 191, 0.3);
   }
 
   .hero-top {
@@ -139,17 +146,17 @@
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 4px 10px;
     border-radius: 999px;
   }
 
-  .b-live  { background: var(--live-bg); color: var(--live); border: 1px solid rgba(45, 212, 191, 0.25); }
+  .b-live  { background: var(--live-bg); color: var(--live); border: 1px solid rgba(45, 212, 191, 0.28); }
   .b-break { background: rgba(255, 255, 255, 0.06); color: var(--sub); border: 1px solid var(--line); }
   .b-food  { background: var(--food-bg); color: var(--food); border: 1px solid var(--food-line); }
-  .b-done  { background: rgba(255, 255, 255, 0.05); color: #b0b6c6; border: 1px solid var(--line); }
+  .b-done  { background: rgba(255, 255, 255, 0.05); color: #b5bccb; border: 1px solid var(--line); }
 
   .dot {
     width: 6px;
@@ -185,9 +192,10 @@
 
   .slang-line {
     font-size: 12px;
-    font-weight: 600;
-    color: #cbd2e1;
-    line-height: 1.3;
+    font-weight: 500;
+    color: #c7cedd;
+    line-height: 1.35;
+    margin-top: 2px;
   }
 
   .hero-sub {
@@ -221,15 +229,20 @@
     display: block;
     height: 100%;
     width: 0%;
-    background: #ffffff;
+    background: linear-gradient(90deg, #a5b4fc, #ffffff);
     border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .hero.is-live .progress > i {
+    background: linear-gradient(90deg, #14b8a6, #5eead4);
   }
 
   .hero.is-food .progress > i {
-    background: var(--food);
+    background: linear-gradient(90deg, #f59e0b, #fde68a);
   }
 
-  /* Блок Факт / Анекдот из интернета */
+  /* Блок Факт / Анекдот */
   .fun-box {
     background: var(--panel);
     border: 1px solid var(--line);
@@ -237,8 +250,7 @@
     padding: 11px 13px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex-shrink: 0;
+    gap: 7px;
   }
 
   .fun-head {
@@ -280,8 +292,9 @@
 
   .fun-text {
     font-size: 12px;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--ink);
+    white-space: pre-line;
   }
 
   /* Дни недели */
@@ -289,7 +302,6 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
-    flex-shrink: 0;
   }
 
   .day-btn {
@@ -298,10 +310,23 @@
     border: 1px solid var(--line);
     color: var(--sub);
     border-radius: 11px;
-    padding: 7px 0;
+    padding: 8px 0;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    position: relative;
+  }
+
+  .day-btn.is-today::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--live);
   }
 
   .day-btn.active {
@@ -310,7 +335,11 @@
     border-color: var(--ink);
   }
 
-  /* Список */
+  .day-btn.active.is-today::after {
+    background: var(--bg);
+  }
+
+  /* Список уроков */
   .list {
     display: flex;
     flex-direction: column;
@@ -321,7 +350,7 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 10px 13px;
+    padding: 11px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -330,12 +359,16 @@
 
   .row.is-now {
     background: var(--panel-2);
-    border-color: var(--line-hi);
+    border-color: rgba(45, 212, 191, 0.35);
+  }
+
+  .row.is-past {
+    opacity: 0.58;
   }
 
   .row.is-event {
     border-style: dashed;
-    border-color: rgba(45, 212, 191, 0.35);
+    border-color: rgba(45, 212, 191, 0.38);
   }
 
   .row-l {
@@ -386,9 +419,9 @@
     border-radius: 5px;
   }
 
-  .chip-now { background: var(--live-bg); color: var(--live); }
+  .chip-now  { background: var(--live-bg); color: var(--live); }
   .chip-next { background: rgba(255, 255, 255, 0.08); color: var(--sub); }
-  .chip-ev { background: rgba(45, 212, 191, 0.1); color: var(--live); }
+  .chip-ev   { background: rgba(45, 212, 191, 0.12); color: var(--live); }
 
   .time {
     font-size: 12px;
@@ -397,11 +430,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Столовая */
   .canteen {
     background: var(--food-bg);
     border: 1px solid var(--food-line);
     border-radius: 14px;
-    padding: 10px 13px;
+    padding: 11px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -449,7 +483,7 @@
 
   .ed-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 6px;
   }
 
@@ -459,8 +493,8 @@
     border: 1px solid var(--line);
     color: var(--sub);
     border-radius: 10px;
-    padding: 7px;
-    font-size: 12px;
+    padding: 7px 4px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -485,11 +519,12 @@
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
+    align-items: center;
   }
 
   .inp {
     flex: 1;
-    min-width: 85px;
+    min-width: 90px;
     background: var(--bg);
     border: 1px solid var(--line-hi);
     color: var(--ink);
@@ -500,8 +535,8 @@
   }
 
   .inp.small {
-    max-width: 82px;
-    min-width: 70px;
+    max-width: 86px;
+    min-width: 72px;
   }
 
   .btn-primary {
@@ -521,15 +556,15 @@
     background: rgba(255, 255, 255, 0.06);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 6px 9px;
+    border-radius: 8px;
+    padding: 6px 8px;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
   }
 
   .btn-ghost:disabled {
-    opacity: 0.3;
+    opacity: 0.28;
     cursor: default;
   }
 
@@ -587,6 +622,20 @@
   .hint-txt {
     font-size: 11px;
     color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .backup-area {
+    width: 100%;
+    min-height: 70px;
+    background: var(--bg);
+    border: 1px solid var(--line-hi);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 8px;
+    font-size: 11px;
+    font-family: monospace;
+    resize: vertical;
   }
 </style>
 </head>
@@ -595,7 +644,7 @@
   <header class="top">
     <div class="left-meta">
       <span class="cls-tag">6А</span>
-      <span class="room-tag">каб. 19</span>
+      <span class="room-tag" id="dayMeta">каб. 19</span>
     </div>
     <div class="top-actions">
       <button class="mini-btn" id="btnRefreshNow">Обновить</button>
@@ -645,6 +694,7 @@
     <div class="ed-tabs">
       <button class="ed-tab active" data-tab="lessons">Уроки / события</button>
       <button class="ed-tab" data-tab="bells">Звонки дня</button>
+      <button class="ed-tab" data-tab="backup">Бэкап</button>
     </div>
 
     <div id="tabLessons">
@@ -656,9 +706,9 @@
           </label>
           <button class="btn-primary" id="edSaveItemBtn">Добавить</button>
         </div>
-        <div class="hint-txt" id="edEditNotice">Режим добавления для выбранного дня</div>
+        <div class="hint-txt" id="edEditNotice">Режим добавления для выбранного дня. Порядок меняется стрелками ↑ ↓</div>
       </div>
-      <div class="ed-items" id="edLessonsList"></div>
+      <div class="ed-items" id="edLessonsList" style="margin-top:8px;"></div>
     </div>
 
     <div id="tabBells" style="display:none;">
@@ -668,21 +718,34 @@
           <input class="inp small" id="edBellEnd" type="time" value="08:40">
           <button class="btn-primary" id="edSaveBellBtn">Добавить звонок</button>
         </div>
-        <div class="hint-txt">Пятница использует сетку звонков понедельника (если не задана отдельно)</div>
+        <div class="hint-txt">Каждый звонок по порядку привязывается к 1-му, 2-му, 3-му... пункту дня</div>
       </div>
-      <div class="ed-items" id="edBellsList"></div>
+      <div class="ed-items" id="edBellsList" style="margin-top:8px;"></div>
+    </div>
+
+    <div id="tabBackup" style="display:none;">
+      <div class="ed-form">
+        <div class="hint-txt">Твоё расписание сохраняется автоматически и не стирается при обновлениях. Здесь можно скопировать резервную копию или восстановить её:</div>
+        <textarea class="backup-area" id="backupBox" placeholder="Нажми «Выгрузить», чтобы получить код сохранения..."></textarea>
+        <div class="ed-row-inputs">
+          <button class="btn-ghost" id="btnExportBackup">Выгрузить</button>
+          <button class="btn-primary" id="btnImportBackup">Восстановить</button>
+        </div>
+      </div>
     </div>
 
     <div class="ed-footer">
       <button class="btn-del" id="btnResetDefault">Сбросить 6А</button>
-      <span class="hint-txt">Сохраняется автоматически</span>
+      <span class="hint-txt" id="saveStatus">Автосохранение активно</span>
     </div>
   </section>
 
   <main class="list" id="list"></main>
 
 <script>
-  const STORAGE_KEY = "widget_6a_custom_v3";
+  // ПОСТОЯННЫЙ КЛЮЧ: никогда не меняем его при обновлениях кода!
+  const PERMANENT_STORAGE_KEY = "6a_schedule_permanent_db";
+  const LEGACY_KEYS = ["widget_6a_custom_v3", "widget_6a_custom_v2", "widget_6a_custom_v1"];
 
   const DEFAULT_BELLS_A = [
     { start: "08:00", end: "08:30" },
@@ -691,7 +754,8 @@
     { start: "10:30", end: "11:10" },
     { start: "11:30", end: "12:10" },
     { start: "12:30", end: "13:10" },
-    { start: "13:20", end: "14:00" }
+    { start: "13:20", end: "14:00" },
+    { start: "14:00", end: "14:40" }
   ];
 
   const DEFAULT_BELLS_B = [
@@ -703,28 +767,31 @@
     { start: "12:40", end: "13:20" }
   ];
 
-  // Нумерация строго с 1-го урока (без нулевых уроков).
+  // Актуальное расписание 6А (строго с 1-го урока, без нулевых)
   const DEFAULT_LESSONS = {
     1: [
       { name: "Разговоры о важном", isEvent: false },
       { name: "Русский язык", isEvent: false },
-      { name: "История", isEvent: false },
-      { name: "Математика", isEvent: false },
+      { name: "Литература", isEvent: false },
+      { name: "География", isEvent: false },
       { name: "Английский язык", isEvent: false },
+      { name: "Математика", isEvent: false },
       { name: "ИЗО", isEvent: false }
     ],
     2: [
       { name: "Труд (технология)", isEvent: false },
-      { name: "Русский язык", isEvent: false },
-      { name: "Математика", isEvent: false },
+      { name: "Труд (Технология)", isEvent: false },
       { name: "История", isEvent: false },
-      { name: "Литература", isEvent: false }
+      { name: "Математика", isEvent: false },
+      { name: "Русский язык", isEvent: false },
+      { name: "Мат. Практикум", isEvent: false }
     ],
     3: [
       { name: "Русский язык", isEvent: false },
+      { name: "Математика", isEvent: false },
       { name: "Биология", isEvent: false },
       { name: "Физкультура", isEvent: false },
-      { name: "Математика", isEvent: false },
+      { name: "Музыка", isEvent: false },
       { name: "Русский язык", isEvent: false }
     ],
     4: [
@@ -734,15 +801,17 @@
       { name: "История", isEvent: false },
       { name: "Математика", isEvent: false },
       { name: "Физкультура", isEvent: false },
-      { name: "Математика", isEvent: false }
+      { name: "Литература", isEvent: false }
     ],
     5: [
       { name: "ФГ", isEvent: false },
       { name: "Физкультура", isEvent: false },
+      { name: "Литература", isEvent: false },
       { name: "Английский язык", isEvent: false },
       { name: "Математика", isEvent: false },
       { name: "История", isEvent: false },
-      { name: "Русский язык", isEvent: false }
+      { name: "Русский язык", isEvent: false },
+      { name: "Медиацентр", isEvent: true }
     ]
   };
 
@@ -769,15 +838,18 @@
   ];
 
   const FALLBACK_FACTS = [
-    "Осьминоги имеют три сердца и голубую кровь — звучит как босс из игры.",
-    "У мёда практически нет срока годности: съедобный мёд находили даже в древних гробницах.",
-    "Бананы с точки зрения ботаники — ягоды, а вот клубника — нет, чистый плот-твист."
+    "Осьминоги имеют три сердца и голубую кровь — звучит как секретный босс.",
+    "У натурального мёда практически нет срока годности: его находили съедобным даже спустя тысячи лет.",
+    "Бананы с точки зрения ботаники — ягоды, а клубника — нет. Вот такой плот-твист.",
+    "На Венере день длиннее, чем год: планета вращается вокруг своей оси медленнее, чем вокруг Солнца.",
+    "У кошек в каждом ухе по 32 мышцы — поэтому они так мастерски делают вид, что не слышат, когда их зовут."
   ];
 
   const FALLBACK_JOKES = [
     "— Доктор, я всё время забываю, что только что сказал.\n— И давно это у вас?\n— Что у меня?",
     "— Почему компьютер пошёл спать?\n— Потому что у него зависли все вкладки.",
-    "— Сколько нужно шестиклассников, чтобы вкрутить лампочку?\n— Ни одного, они просто скажут: «А в учебнике по-другому»."
+    "— Сколько нужно шестиклассников, чтобы вкрутить лампочку?\n— Ни одного, они просто скажут: «А в учебнике по-другому».",
+    "Учительница:\n— Вовочка, почему ты опоздал?\n— Я вышел из дома вовремя, но на дороге знак: «Осторожно, школа — сбросьте скорость»."
   ];
 
   function pickRandom(arr) {
@@ -797,23 +869,40 @@
     };
   }
 
+  // Загрузка с автоматическим переносом со старых ключей
   function loadData() {
+    const base = cloneDefault();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return cloneDefault();
+      let raw = localStorage.getItem(PERMANENT_STORAGE_KEY);
+      if (!raw) {
+        for (const oldKey of LEGACY_KEYS) {
+          const oldVal = localStorage.getItem(oldKey);
+          if (oldVal) {
+            raw = oldVal;
+            localStorage.setItem(PERMANENT_STORAGE_KEY, oldVal);
+            break;
+          }
+        }
+      }
+      if (!raw) return base;
       const parsed = JSON.parse(raw);
-      const base = cloneDefault();
       return {
         lessons: { ...base.lessons, ...(parsed.lessons || {}) },
         bells: { ...base.bells, ...(parsed.bells || {}) }
       };
     } catch {
-      return cloneDefault();
+      return base;
     }
   }
 
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+    try {
+      localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(stateData));
+      const status = document.getElementById("saveStatus");
+      if (status) {
+        status.textContent = "Сохранено • " + new Date().toTimeString().slice(0, 5);
+      }
+    } catch {}
   }
 
   let stateData = loadData();
@@ -822,10 +911,18 @@
 
   let editingLessonIdx = null;
   let editingBellIdx = null;
+  let resetConfirmStep = false;
 
   function toMin(hhmm) {
     const [h, m] = (hhmm || "00:00").split(":").map(Number);
     return h * 60 + m;
+  }
+
+  function minToHhmm(totalMin) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMin)));
+    const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+    const m = String(clamped % 60).padStart(2, "0");
+    return `${h}:${m}`;
   }
 
   function minsWord(n) {
@@ -837,9 +934,30 @@
     return `${num} минут`;
   }
 
+  // Гарантируем, что на каждый урок/событие дня есть свой слот звонка в массиве
+  function ensureBellsCount(day) {
+    const lessonsCount = (stateData.lessons[day] || []).length;
+    if (!Array.isArray(stateData.bells[day])) stateData.bells[day] = [];
+    const bells = stateData.bells[day];
+
+    while (bells.length < lessonsCount) {
+      const prev = bells[bells.length - 1];
+      if (prev) {
+        const nextStart = toMin(prev.end) + 10;
+        bells.push({
+          start: minToHhmm(nextStart),
+          end: minToHhmm(nextStart + 40)
+        });
+      } else {
+        bells.push({ start: "08:00", end: "08:40" });
+      }
+    }
+  }
+
   function buildSchedule(day) {
+    ensureBellsCount(day);
     const rawItems = stateData.lessons[day] || [];
-    const rawBells = stateData.bells[day] || DEFAULT_BELLS_A;
+    const rawBells = stateData.bells[day] || [];
     let lessonCounter = 0;
 
     return rawItems.map((item, idx) => {
@@ -877,13 +995,16 @@
     const heroSub = document.getElementById("heroSub");
     const heroRange = document.getElementById("heroRange");
     const bar = document.getElementById("bar");
+    const dayMeta = document.getElementById("dayMeta");
 
-    hero.classList.remove("is-food");
+    hero.classList.remove("is-food", "is-live");
     let currentIdx = null;
     let nextIdx = null;
 
     if (realDay >= 1 && realDay <= 5) {
       const items = buildSchedule(realDay);
+      const totalLessonsOnly = items.filter(x => !x.isEvent).length;
+
       if (!items.length) {
         badge.className = "badge b-done";
         badgeText.textContent = "Пусто";
@@ -892,6 +1013,7 @@
         slangLine.textContent = "Расписание пустое — загляни в редактор и закинь уроки.";
         heroSub.innerHTML = `Открой <strong>Редактор</strong>`;
         heroRange.textContent = "";
+        dayMeta.textContent = "каб. 19";
         bar.style.width = "0%";
       } else {
         const first = items[0];
@@ -906,6 +1028,7 @@
           slangLine.textContent = "Утро в разгаре, ещё есть пару минут проснуться до звонка.";
           heroSub.innerHTML = `Старт в <strong>${first.start}</strong>`;
           heroRange.textContent = `${first.start}–${first.end}`;
+          dayMeta.textContent = `каб. 19 • ${totalLessonsOnly} ур.`;
           bar.style.width = "0%";
           nextIdx = 0;
         } else if (nowMin >= last.endMin) {
@@ -916,6 +1039,7 @@
           slangLine.textContent = pickRandom(SLANG_DONE);
           heroSub.innerHTML = `Отдыхай, <strong>6А</strong>`;
           heroRange.textContent = "";
+          dayMeta.textContent = `каб. 19 • всё`;
           bar.style.width = "100%";
         } else {
           for (let i = 0; i < items.length; i++) {
@@ -928,12 +1052,16 @@
               const leftMin = cur.endMin - nowMin;
               const totalMin = Math.max(1, cur.endMin - cur.startMin);
 
+              hero.classList.add("is-live");
               badge.className = "badge b-live";
               badgeText.textContent = cur.isEvent ? "Событие" : `${cur.num}-й урок`;
               minsPill.textContent = `конец через ${minsWord(leftMin)}`;
               heroTitle.textContent = cur.name;
               slangLine.textContent = pickRandom(SLANG_LIVE);
               heroRange.textContent = `${cur.start}–${cur.end}`;
+              dayMeta.textContent = cur.isEvent
+                ? "каб. 19 • событие"
+                : `каб. 19 • ${cur.num}/${totalLessonsOnly}`;
               bar.style.width = `${Math.min(100, Math.max(0, ((nowMin - cur.startMin) / totalMin) * 100))}%`;
 
               if (cur.isAfterSecondLesson) {
@@ -941,7 +1069,7 @@
               } else if (nxt) {
                 heroSub.innerHTML = `Далее: <strong>${nxt.isEvent ? nxt.name : nxt.num + ". " + nxt.name}</strong>`;
               } else {
-                heroSub.innerHTML = `Финальный урок на сегодня`;
+                heroSub.innerHTML = `Финальный пункт на сегодня`;
               }
               break;
             }
@@ -953,6 +1081,7 @@
 
               minsPill.textContent = `через ${minsWord(waitMin)}`;
               heroRange.textContent = `${cur.end}–${nxt.start}`;
+              dayMeta.textContent = `каб. 19 • перемена`;
               bar.style.width = `${Math.min(100, Math.max(0, ((nowMin - cur.endMin) / breakTotal) * 100))}%`;
 
               if (cur.isAfterSecondLesson) {
@@ -982,11 +1111,14 @@
       slangLine.textContent = "Выходной режим включён — никаких звонков и домашек по расписанию.";
       heroSub.innerHTML = `Выбери день ниже`;
       heroRange.textContent = "";
+      dayMeta.textContent = "каб. 19 • чилл";
       bar.style.width = "0%";
     }
 
     document.querySelectorAll(".day-btn").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.day) === viewDay);
+      const d = Number(btn.dataset.day);
+      btn.classList.toggle("active", d === viewDay);
+      btn.classList.toggle("is-today", d === realDay);
     });
 
     const list = document.getElementById("list");
@@ -997,6 +1129,7 @@
     viewItems.forEach((item, i) => {
       const isNow = sameDay && currentIdx === i;
       const isNext = sameDay && nextIdx === i;
+      const isPast = sameDay && nowMin >= item.endMin;
 
       let chips = "";
       if (isNow) chips += `<span class="chip chip-now">сейчас</span>`;
@@ -1006,7 +1139,7 @@
       const leftSymbol = item.isEvent ? "★" : item.num;
 
       html += `
-        <div class="row ${isNow ? "is-now" : ""} ${item.isEvent ? "is-event" : ""}">
+        <div class="row ${isNow ? "is-now" : ""} ${isPast ? "is-past" : ""} ${item.isEvent ? "is-event" : ""}">
           <div class="row-l">
             <div class="num">${leftSymbol}</div>
             <div class="title-line">
@@ -1120,18 +1253,22 @@
       </div>
     `).join("") || `<div class="hint-txt">Список пуст</div>`;
 
-    bellsWrap.innerHTML = bells.map((b, idx) => `
-      <div class="ed-item">
-        <div class="ed-item-main">
-          <strong>Звонок ${idx + 1}: ${b.start} – ${b.end}</strong>
-          <span class="hint-txt">Длительность: ${Math.max(0, toMin(b.end) - toMin(b.start))} мин</span>
+    bellsWrap.innerHTML = bells.map((b, idx) => {
+      const linked = items[idx];
+      const linkedName = linked ? ` (${linked.name})` : "";
+      return `
+        <div class="ed-item">
+          <div class="ed-item-main">
+            <strong>${idx + 1}. ${b.start} – ${b.end}${escapeHtml(linkedName)}</strong>
+            <span class="hint-txt">Длительность: ${Math.max(0, toMin(b.end) - toMin(b.start))} мин</span>
+          </div>
+          <div class="ed-item-btns">
+            <button class="btn-ghost" onclick="startEditBell(${idx})">Изм.</button>
+            <button class="btn-del" onclick="deleteBell(${idx})">Уд.</button>
+          </div>
         </div>
-        <div class="ed-item-btns">
-          <button class="btn-ghost" onclick="startEditBell(${idx})">Изм.</button>
-          <button class="btn-del" onclick="deleteBell(${idx})">Уд.</button>
-        </div>
-      </div>
-    `).join("") || `<div class="hint-txt">Звонков нет</div>`;
+      `;
+    }).join("") || `<div class="hint-txt">Звонков нет</div>`;
   }
 
   function escapeHtml(str) {
@@ -1176,7 +1313,7 @@
       document.getElementById("edItemName").value = "";
       document.getElementById("edItemIsEvent").checked = false;
       document.getElementById("edSaveItemBtn").textContent = "Добавить";
-      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня. Порядок меняется стрелками ↑ ↓";
     }
     saveData();
     renderWidget();
@@ -1216,9 +1353,10 @@
       stateData.lessons[viewDay][editingLessonIdx] = entry;
       editingLessonIdx = null;
       document.getElementById("edSaveItemBtn").textContent = "Добавить";
-      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+      document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня. Порядок меняется стрелками ↑ ↓";
     } else {
       stateData.lessons[viewDay].push(entry);
+      ensureBellsCount(viewDay);
     }
 
     nameInput.value = "";
@@ -1270,7 +1408,38 @@
       const target = tab.dataset.tab;
       document.getElementById("tabLessons").style.display = target === "lessons" ? "block" : "none";
       document.getElementById("tabBells").style.display = target === "bells" ? "block" : "none";
+      document.getElementById("tabBackup").style.display = target === "backup" ? "block" : "none";
+      if (target === "backup") {
+        document.getElementById("backupBox").value = JSON.stringify(stateData);
+      }
     });
+  });
+
+  document.getElementById("btnExportBackup").addEventListener("click", async () => {
+    const box = document.getElementById("backupBox");
+    const json = JSON.stringify(stateData);
+    box.value = json;
+    try {
+      await navigator.clipboard.writeText(json);
+      document.getElementById("saveStatus").textContent = "Скопировано в буфер!";
+    } catch {
+      box.select();
+    }
+  });
+
+  document.getElementById("btnImportBackup").addEventListener("click", () => {
+    const box = document.getElementById("backupBox");
+    try {
+      const parsed = JSON.parse(box.value.trim());
+      if (parsed && parsed.lessons && parsed.bells) {
+        stateData = parsed;
+        saveData();
+        renderWidget();
+        document.getElementById("saveStatus").textContent = "Расписание восстановлено!";
+      }
+    } catch {
+      document.getElementById("saveStatus").textContent = "Ошибка формата кода";
+    }
   });
 
   document.getElementById("days").addEventListener("click", (e) => {
@@ -1281,11 +1450,23 @@
     editingBellIdx = null;
     document.getElementById("edSaveItemBtn").textContent = "Добавить";
     document.getElementById("edSaveBellBtn").textContent = "Добавить звонок";
-    document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня";
+    document.getElementById("edEditNotice").textContent = "Режим добавления для выбранного дня. Порядок меняется стрелками ↑ ↓";
     renderWidget();
   });
 
   document.getElementById("btnResetDefault").addEventListener("click", () => {
+    const btn = document.getElementById("btnResetDefault");
+    if (!resetConfirmStep) {
+      resetConfirmStep = true;
+      btn.textContent = "Точно сбросить?";
+      setTimeout(() => {
+        resetConfirmStep = false;
+        btn.textContent = "Сбросить 6А";
+      }, 3500);
+      return;
+    }
+    resetConfirmStep = false;
+    btn.textContent = "Сбросить 6А";
     stateData = cloneDefault();
     editingLessonIdx = null;
     editingBellIdx = null;
@@ -1296,4 +1477,4 @@
   renderWidget();
 </script>
 </body>
-  </html>
+                                                                        </html>
